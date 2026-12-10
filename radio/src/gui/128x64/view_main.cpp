@@ -283,59 +283,38 @@ void onMainViewMenu(const char *result)
   }
 #endif
 }
-
-// Pobiera wartość sensora telemetrii po jego nazwie w OpenI6X
-int32_t getTelemetryValueByName(const char* name) {
-  for (int i = 0; i < MAX_TELEMETRY_SENSORS; i++) {
-    if (isTelemetryFieldAvailable(i)) {
-      if (strncmp(g_model.telemetrySensors[i].label, name, TELEM_LABEL_LEN) == 0) {
-        return telemetryItems[i].value;
-      }
-    }
-  }
-  return 0;
-}
-
-// Mini ikonki 8x8 px dopasowane do projektu 1:1
+// Mini ikonki na górnym pasku (tylko satelita, bateria radia, zasięg)
 void drawSmallIcons() {
-  // Ikona satelity (X: 54, Y: 0)
-  lcdDrawLine(55, 1, 59, 5);
-  lcdDrawRect(54, 2, 3, 3);
-  lcdDrawRect(58, 0, 3, 3);
-  lcdDrawPoint(55, 6);
+  // Wyraźna ikona satelity z panelami po bokach (X: 50..57, Y: 0..7)
+  lcdDrawLine(51, 1, 56, 6);
+  lcdDrawLine(52, 1, 57, 6);
+  lcdDrawRect(50, 4, 3, 3);
+  lcdDrawRect(55, 0, 3, 3);
+  lcdDrawPoint(51, 2);
 
-  // Ikona baterii aparatury (X: 78, Y: 1)
-  lcdDrawRect(78, 1, 7, 5);
-  lcdDrawLine(85, 2, 85, 4);
+  // Ikona baterii aparatury (X: 74, Y: 1)
+  lcdDrawRect(74, 1, 7, 5);
+  lcdDrawLine(81, 2, 81, 4);
 
-  // Ikona słupków sygnału RSSI (X: 105, Y: 1)
-  lcdDrawLine(105, 6, 105, 5);
-  lcdDrawLine(107, 6, 107, 4);
-  lcdDrawLine(109, 6, 109, 2);
-  lcdDrawLine(111, 6, 111, 1);
-
-  // Ikona domku przy HOME (X: 92, Y: 11)
-  lcdDrawLine(94, 11, 91, 14);
-  lcdDrawLine(94, 11, 97, 14);
-  lcdDrawRect(92, 14, 5, 4);
-
-  // Ikona prędkościomierza na dole po lewej (X: 2, Y: 55)
-  lcdDrawRect(2, 56, 7, 6);
-  lcdDrawLine(5, 59, 7, 57);
+  // Ikona słupków sygnału RSSI (X: 102, Y: 1)
+  lcdDrawLine(102, 6, 102, 5);
+  lcdDrawLine(104, 6, 104, 4);
+  lcdDrawLine(106, 6, 106, 2);
+  lcdDrawLine(108, 6, 108, 1);
 }
 
-// Rysowanie grafiki łódki 1:1 jak na wizualizacji (środek ekranu)
+// Rysowanie grafiki łódki 1:1 (środek X: 64)
 void drawBaitBoat(bool ledOn, bool hatchOpen) {
-  // Dziób i kadłub (X: 50..78, Y: 19..49)
-  lcdDrawLine(58, 19, 70, 19); // Czubek dziobu
+  // Symetryczny kadłub względem X=64..65 (X: 51..78, Y: 19..47)
+  lcdDrawLine(58, 19, 71, 19); // Czubek dziobu
   lcdDrawLine(58, 19, 51, 26); // Skos dziobu lewy
-  lcdDrawLine(70, 19, 77, 26); // Skos dziobu prawy
+  lcdDrawLine(71, 19, 78, 26); // Skos dziobu prawy
   lcdDrawLine(51, 26, 51, 47); // Lewa burta zewn.
-  lcdDrawLine(77, 26, 77, 47); // Prawa burta zewn.
-  lcdDrawLine(51, 47, 77, 47); // Rufa
+  lcdDrawLine(78, 26, 78, 47); // Prawa burta zewn.
+  lcdDrawLine(51, 47, 78, 47); // Rufa
   // Osłony silników / płozy na rufie
   lcdDrawRect(53, 47, 5, 3);
-  lcdDrawRect(70, 47, 5, 3);
+  lcdDrawRect(71, 47, 5, 3);
 
   // Światła LED po bokach dziobu (CH8)
   if (ledOn) {
@@ -343,20 +322,19 @@ void drawBaitBoat(bool ledOn, bool hatchOpen) {
     lcdDrawLine(48, 27, 41, 27);
     lcdDrawLine(48, 30, 42, 33);
 
-    lcdDrawLine(80, 24, 86, 21);
-    lcdDrawLine(80, 27, 87, 27);
-    lcdDrawLine(80, 30, 86, 33);
+    lcdDrawLine(81, 24, 87, 21);
+    lcdDrawLine(81, 27, 88, 27);
+    lcdDrawLine(81, 30, 87, 33);
   }
 
-  // Komora zanętowa / Klapa (CH6)
+  // Komora zanętowa / Klapa (CH6) - przesunięta o 1px w prawo (X: 55..74), idealnie na środku
   if (hatchOpen) {
-    // Otwarta: jasny prostokąt z napisem OPEN
-    lcdDrawRect(54, 25, 20, 19, SOLID, FORCE);
-    lcdDrawText(56, 31, "OPEN", SMLSIZE);
+    // Otwarta: czysty jasny prostokąt z ramką (bez napisu OPEN)
+    lcdDrawRect(55, 25, 20, 19, SOLID, FORCE);
   } else {
-    // Zamknięta: ciemny prostokąt z ramką wokół
-    lcdDrawRect(54, 25, 20, 19, SOLID, FORCE);
-    lcdDrawSolidFilledRect(56, 27, 16, 15, FORCE);
+    // Zamknięta: ciemny wypełniony prostokąt z ramką wokół
+    lcdDrawRect(55, 25, 20, 19, SOLID, FORCE);
+    lcdDrawSolidFilledRect(57, 27, 16, 15, FORCE);
   }
 }
 
@@ -364,79 +342,89 @@ void displayArasFishboatScreen() {
   lcdClear();
   drawSmallIcons();
 
+  // --- ODCZYT CZUJNIKÓW PO INDEKSACH Z TWOJEJ LISTY TELEMETRII ---
+  int distHome = isTelemetryFieldAvailable(5) ? telemetryItems[5].value : 0;  // 6: Dist
+  int speedVal = isTelemetryFieldAvailable(7) ? telemetryItems[7].value : 0;  // 8: GSpd
+  int sats     = isTelemetryFieldAvailable(13) ? telemetryItems[13].value : 0;// 14: Sats
+  int boatVolt = isTelemetryFieldAvailable(14) ? telemetryItems[14].value : 0;// 15: A3
+
   // --- GÓRNY PASEK STATUSU (Y: 0..8) ---
-  // Poprawione dekodowanie nazwy modelu (ZCHAR)
   lcdDrawSizedText(1, 0, g_model.header.name, LEN_MODEL_NAME, SMLSIZE | ZCHAR);
   
-  // Liczba satelitów (obok ikony satelity)
-  int sats = getTelemetryValueByName("Sats");
-  lcdDrawNumber(63, 0, sats, SMLSIZE);
+  lcdDrawNumber(60, 0, sats, SMLSIZE);
 
-  // Napięcie aparatury (obok ikony baterii)
-  lcdDrawNumber(87, 0, g_vbat100mV / 10, SMLSIZE | PREC1);
+  lcdDrawNumber(83, 0, g_vbat100mV, SMLSIZE | PREC1);
   lcdDrawText(lcdLastRightPos, 0, "V", SMLSIZE);
 
-  // Sygnał RSSI % (obok ikony słupków)
-  lcdDrawNumber(114, 0, TELEMETRY_RSSI(), SMLSIZE);
+  lcdDrawNumber(110, 0, TELEMETRY_RSSI(), SMLSIZE);
   lcdDrawText(lcdLastRightPos, 0, "%", SMLSIZE);
   lcdDrawHorizontalLine(0, 8, 128, SOLID, FORCE);
 
   // --- LEWA KOLUMNA: ŁOWISKO, PUNKT, PRĘDKOŚĆ ---
-  lcdDrawRect(1, 10, 37, 20);
-  lcdDrawText(3, 11, "LOWISKO", SMLSIZE);
-  lcdDrawNumber(16, 19, 1, MIDSIZE);
+  // Ramka 39px (X: 1..39) -> 1px odstępu przed L i 1px po O
+  lcdDrawRect(1, 10, 39, 20);
+  lcdDrawText(3, 12, "LOWISKO", SMLSIZE); // Obniżone o 1px (Y=12)
+  lcdDrawNumber(17, 18, 1, MIDSIZE);     // Podniesione o 1px (Y=18)
 
-  lcdDrawRect(1, 31, 37, 20);
-  lcdDrawText(7, 32, "PUNKT", SMLSIZE);
-  lcdDrawNumber(16, 40, 1, MIDSIZE);
+  lcdDrawRect(1, 31, 39, 20);
+  lcdDrawText(8, 33, "PUNKT", SMLSIZE);   // Obniżone o 1px (Y=33)
+  lcdDrawNumber(17, 39, 1, MIDSIZE);     // Podniesione o 1px (Y=39)
 
-  // Prędkość obok ikony prędkościomierza
-  int speedCmS = getTelemetryValueByName("GSpd");
-  lcdDrawNumber(11, 56, speedCmS / 10, SMLSIZE | PREC1);
+  // Sama cyfra i jednostka prędkości bez ikonki (X=11, Y=56)
+  lcdDrawNumber(11, 56, speedVal / 10, SMLSIZE | PREC1);
   lcdDrawText(lcdLastRightPos, 56, "m/s", SMLSIZE);
 
-  // --- ŚRODEK: TRYB PRACY (CH5 - APM 2.8), ŁÓDKA, STATUS LED ---
+  // --- ŚRODEK: TRYB PRACY (SWC / CH5), ŁÓDKA, STATUS LED ---
   const char* modeStr = "RECZNY";
   int ch5 = channelOutputs[4];
 
   if (ch5 < -550) {
-    modeStr = "RECZNY";
+    modeStr = "RECZNY"; // SWC góra
   } else if (ch5 >= -280 && ch5 <= 250) {
-    modeStr = "AUTO";
+    modeStr = "ZAPIS";  // SWC środek
   } else if (ch5 > 510) {
-    modeStr = "POWROT";
+    modeStr = "AUTO";   // SWC dół
   }
 
   int textWidth = strlen(modeStr) * 6;
-  lcdDrawText(64 - (textWidth / 2), 10, modeStr, BOLD);
+  lcdDrawText(65 - (textWidth / 2), 10, modeStr, BOLD);
 
   bool isHatchOpen = (channelOutputs[5] > 0);
   bool isLedOn     = (channelOutputs[7] > 0);
 
   drawBaitBoat(isLedOn, isHatchOpen);
 
-  // Ramka LED na dole po środku
-  lcdDrawRect(42, 53, 44, 10);
-  lcdDrawText(45, 55, isLedOn ? "LED: ON" : "LED:OFF", SMLSIZE);
+  // Ramka LED na dole po środku (symetryczne marginesy wewnątrz ramki)
+  lcdDrawRect(42, 53, 45, 10);
+  lcdDrawText(47, 55, isLedOn ? "LED: ON" : "LED:OFF", SMLSIZE);
 
   // --- PRAWA KOLUMNA: HOME, BATERIA ŁÓDKI, KLAPA ---
+  // Ramka HOME (X: 90..126, szer. 37px, środek X=108) - bez ikonki domku
   lcdDrawRect(90, 10, 37, 20);
-  lcdDrawText(99, 11, "HOME:", SMLSIZE);
-  int distHome = getTelemetryValueByName("Dist");
-  lcdDrawNumber(96, 19, distHome, SMLSIZE);
+  lcdDrawText(97, 11, "HOME:", SMLSIZE); // Wyśrodkowane w ramce
+
+  // Automatyczne centrowanie dystansu (np. 5m, 45m, 145m) pośrodku ramki HOME
+  int distDigits = (distHome >= 100) ? 3 : ((distHome >= 10) ? 2 : 1);
+  int distWidth  = (distDigits + 1) * 5; // cyfry + litera 'm'
+  int distX      = 90 + (37 - distWidth) / 2;
+  lcdDrawNumber(distX, 19, distHome, SMLSIZE);
   lcdDrawText(lcdLastRightPos, 19, "m", SMLSIZE);
 
-  // Stylizowana ramka baterii łódki (z wypustką po prawej)
+  // Stylizowana ramka baterii łódki (X: 90..124, szer. 35px) + wypustka
   lcdDrawRect(90, 32, 35, 14);
   lcdDrawSolidFilledRect(125, 36, 2, 6, FORCE);
-  int boatVolt = getTelemetryValueByName("ExtV");
-  lcdDrawNumber(93, 35, boatVolt / 10, SMLSIZE | PREC1);
+  // Automatyczne centrowanie napięcia (np. 7.4V vs 11.8V) pośrodku ramki baterii
+  int voltDeci   = boatVolt / 10;
+  int voltChars  = (voltDeci >= 100) ? 5 : 4; // np. "11.8V" (5 znaków) lub "7.4V" (4 znaki)
+  int voltWidth  = voltChars * 5 - 1;
+  int voltX      = 90 + (35 - voltWidth) / 2;
+  lcdDrawNumber(voltX, 35, voltDeci, SMLSIZE | PREC1);
   lcdDrawText(lcdLastRightPos, 35, "V", SMLSIZE);
 
   // Status Klapy na dole po prawej
-  lcdDrawText(92, 48, "KLAPA:", SMLSIZE);
-  lcdDrawText(92, 56, isHatchOpen ? "OPEN" : "CLOSED", SMLSIZE);
-}
+  lcdDrawText(93, 48, "KLAPA:", SMLSIZE);
+  lcdDrawText(93, 56, isHatchOpen ? "OPEN" : "CLOSED", SMLSIZE);
+
 void menuMainView(event_t event)
 {
   uint8_t view = g_eeGeneral.view;
