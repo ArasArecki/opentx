@@ -284,6 +284,116 @@ void onMainViewMenu(const char *result)
 #endif
 }
 
+// Pobiera wartość sensora telemetrii po jego nazwie w OpenI6X
+int32_t getTelemetryValueByName(const char* name) {
+  for (int i = 0; i < MAX_TELEMETRY_SENSORS; i++) {
+    if (isTelemetryFieldAvailable(i)) {
+      if (strncmp(g_model.telemetrySensors[i].label, name, TELEM_LABEL_LEN) == 0) {
+        return telemetryItems[i].value;
+      }
+    }
+  }
+  return 0;
+}
+
+// Rysowanie grafiki łódki 1:1 (środek ekranu X: 44..84, Y: 18..52)
+void drawBaitBoat(bool ledOn, bool hatchOpen) {
+  // Kadłub łódki
+  lcdDrawLine(52, 22, 76, 22, SOLID, FORCE);
+  lcdDrawLine(48, 28, 48, 48, SOLID, FORCE);
+  lcdDrawLine(80, 28, 80, 48, SOLID, FORCE);
+  lcdDrawLine(48, 28, 56, 19, SOLID, FORCE);
+  lcdDrawLine(80, 28, 72, 19, SOLID, FORCE);
+  lcdDrawLine(56, 19, 72, 19, SOLID, FORCE);
+  lcdDrawLine(48, 48, 80, 48, SOLID, FORCE);
+
+  // Promienie świateł LED (CH8)
+  if (ledOn) {
+    lcdDrawLine(45, 25, 40, 22);
+    lcdDrawLine(45, 28, 39, 28);
+    lcdDrawLine(45, 31, 40, 34);
+    lcdDrawLine(83, 25, 88, 22);
+    lcdDrawLine(83, 28, 89, 28);
+    lcdDrawLine(83, 31, 88, 34);
+  }
+
+  // Klapa zanętowa (CH6)
+  if (hatchOpen) {
+    lcdDrawRect(53, 27, 22, 16, SOLID, FORCE);
+    lcdDrawText(55, 32, "OPEN", SMLSIZE);
+  } else {
+    lcdDrawSolidFilledRect(53, 27, 22, 16, FORCE);
+  }
+}
+
+void displayArasFishboatScreen() {
+  lcdClear();
+
+  // --- GÓRNY PASEK STATUSU (Y: 0..8) ---
+  lcdDrawSizedText(1, 0, g_model.header.name, LEN_MODEL_NAME, SMLSIZE);
+  
+  int sats = getTelemetryValueByName("Sats");
+  lcdDrawText(56, 0, "S:", SMLSIZE);
+  lcdDrawNumber(65, 0, sats, SMLSIZE);
+
+  lcdDrawNumber(82, 0, g_vbat100 / 10, SMLSIZE | PREC1);
+  lcdDrawText(lcdLastRightPos, 0, "V", SMLSIZE);
+
+  lcdDrawNumber(110, 0, TELEMETRY_RSSI(), SMLSIZE);
+  lcdDrawText(lcdLastRightPos, 0, "%", SMLSIZE);
+  lcdDrawHorizontalLine(0, 8, 128, SOLID, FORCE);
+
+  // --- LEWA KOLUMNA: ŁOWISKO, PUNKT, PRĘDKOŚĆ ---
+  lcdDrawRect(1, 10, 36, 20);
+  lcdDrawText(4, 11, "LOWISKO", SMLSIZE);
+  lcdDrawNumber(16, 19, 1, MIDSIZE);
+
+  lcdDrawRect(1, 31, 36, 20);
+  lcdDrawText(7, 32, "PUNKT", SMLSIZE);
+  lcdDrawNumber(16, 40, 1, MIDSIZE);
+
+  int speedCmS = getTelemetryValueByName("GSpd");
+  lcdDrawNumber(2, 55, speedCmS / 10, SMLSIZE | PREC1);
+  lcdDrawText(lcdLastRightPos, 55, "m/s", SMLSIZE);
+
+  // --- ŚRODEK: TRYB PRACY (CH5 - APM 2.8), ŁÓDKA, STATUS LED ---
+  const char* modeStr = "RECZNY";
+  int ch5 = channelOutputs[4];
+
+  if (ch5 < -550) {
+    modeStr = "RECZNY";
+  } else if (ch5 >= -280 && ch5 <= 250) {
+    modeStr = "AUTO";
+  } else if (ch5 > 510) {
+    modeStr = "POWROT";
+  }
+
+  int textWidth = strlen(modeStr) * 6;
+  lcdDrawText(64 - (textWidth / 2), 10, modeStr, BOLD);
+
+  bool isHatchOpen = (channelOutputs[5] > 0);
+  bool isLedOn     = (channelOutputs[7] > 0);
+
+  drawBaitBoat(isLedOn, isHatchOpen);
+
+  lcdDrawRect(42, 53, 44, 10);
+  lcdDrawText(45, 55, isLedOn ? "LED: ON" : "LED:OFF", SMLSIZE);
+
+  // --- PRAWA KOLUMNA: HOME, BATERIA ŁÓDKI, KLAPA ---
+  lcdDrawRect(91, 10, 36, 20);
+  lcdDrawText(95, 11, "HOME:", SMLSIZE);
+  int distHome = getTelemetryValueByName("Dist");
+  lcdDrawNumber(94, 19, distHome, SMLSIZE);
+  lcdDrawText(lcdLastRightPos, 19, "m", SMLSIZE);
+
+  lcdDrawRect(91, 32, 36, 14);
+  int boatVolt = getTelemetryValueByName("ExtV");
+  lcdDrawNumber(94, 35, boatVolt / 10, SMLSIZE | PREC1);
+  lcdDrawText(lcdLastRightPos, 35, "V", SMLSIZE);
+
+  lcdDrawText(93, 48, "KLAPA:", SMLSIZE);
+  lcdDrawText(93, 56, isHatchOpen ? "OPEN" : "CLOSED", SMLSIZE);
+}
 void menuMainView(event_t event)
 {
   uint8_t view = g_eeGeneral.view;
@@ -389,7 +499,8 @@ void menuMainView(event_t event)
 #endif
       break;
   }
-
+ displayArasFishboatScreen();
+  return;
   switch (view_base) {
     case VIEW_CHAN_MONITOR:
       menuChannelsViewCommon(event);
