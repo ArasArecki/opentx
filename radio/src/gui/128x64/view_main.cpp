@@ -336,7 +336,7 @@ void displayArasFishboatScreen() {
   lcdDrawText(56, 0, "S:", SMLSIZE);
   lcdDrawNumber(65, 0, sats, SMLSIZE);
 
-  lcdDrawNumber(82, 0, g_vbat100 / 10, SMLSIZE | PREC1);
+  lcdDrawNumber(82, 0, g_vbat100mV / 10, SMLSIZE | PREC1);
   lcdDrawText(lcdLastRightPos, 0, "V", SMLSIZE);
 
   lcdDrawNumber(110, 0, TELEMETRY_RSSI(), SMLSIZE);
