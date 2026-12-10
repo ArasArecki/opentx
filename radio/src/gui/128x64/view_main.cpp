@@ -424,7 +424,7 @@ void displayArasFishboatScreen() {
   // Status Klapy na dole po prawej
   lcdDrawText(93, 48, "KLAPA:", SMLSIZE);
   lcdDrawText(93, 56, isHatchOpen ? "OPEN" : "CLOSED", SMLSIZE);
-
+}
 void menuMainView(event_t event)
 {
   uint8_t view = g_eeGeneral.view;
