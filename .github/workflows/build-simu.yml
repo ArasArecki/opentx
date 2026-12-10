@@ -1,0 +1,54 @@
+name: Build Windows Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'radio/src/gui/**'
+      - '.github/workflows/build-simu.yml'
+
+jobs:
+  build-windows-simu:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies via Chocolatey
+        run: |
+          choco install -y cmake --installargs 'ADD_CMAKE_TO_PATH=System'
+          choco install -y ninja python3 sdl2
+
+      - name: Install Qt5
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          arch: 'win64_msvc2019_64'
+          modules: 'qtmultimedia'
+
+      - name: Configure and Build Companion + Simulator
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          mkdir build
+          cd build
+          cmake -G "Ninja" -DPCB=I6X -DHELI=NO -DLUA=NO -DTRANSLATIONS=PL -DSDL2_DIR=C:\ProgramData\chocolatey\lib\sdl2\tools -DCMAKE_BUILD_TYPE=Release ..
+          ninja companion simulator
+
+      - name: Package Simulator
+        run: |
+          mkdir dist
+          Copy-Item build\companion\src\companion.exe dist\
+          Copy-Item build\companion\src\simulator.exe dist\
+          Copy-Item build\companion\src\*.dll dist\ -ErrorAction SilentlyContinue
+          Copy-Item C:\ProgramData\chocolatey\lib\sdl2\tools\lib\x64\SDL2.dll dist\
+          windeployqt dist\companion.exe
+
+      - name: Upload Simulator Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openi6x-windows-simulator
+          path: dist/
