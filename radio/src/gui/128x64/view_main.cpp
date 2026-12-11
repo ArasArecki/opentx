@@ -586,8 +586,10 @@ void menuMainView(event_t event)
 #endif
       break;
   }
- displayArasFishboatScreen();
-  return;
+   if (view_base == 0) {
+    displayArasFishboatScreen();
+    return;
+  }
   switch (view_base) {
     case VIEW_CHAN_MONITOR:
       menuChannelsViewCommon(event);
