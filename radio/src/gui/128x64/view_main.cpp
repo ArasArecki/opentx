@@ -442,7 +442,7 @@ const char* klapaStatus = klapaZamknieta ? "CLOSED" : "OPEN";
 uint8_t klapaWidth = getTextWidth(klapaStatus, strlen(klapaStatus), SMLSIZE);
 lcdDrawText(105 - (klapaWidth / 2), 56, klapaStatus, SMLSIZE);
 }
-void guiMainView(event_t event)
+void menuMainView(event_t event)
 {
 uint8_t view = g_eeGeneral.view;
 uint8_t view_base = view & 0x0f;
