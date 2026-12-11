@@ -493,7 +493,7 @@ chainMenu(menuStatisticsView);
 break;
 #endif
 }
-if (view_base == VIEW_OUTPUTS_VALUES) {
+if (view_base == 0) {
 displayArasFishboatScreen();
 return;
 }
