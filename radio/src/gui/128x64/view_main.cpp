@@ -497,21 +497,25 @@ if (view_base == VIEW_OUTPUTS_VALUES) {
 displayArasFishboatScreen();
 return;
 }
-// Standardowy widok główny OpenTX dla pozostałych ekranów
-doMainScreenGraphics();
-PHASE_SCREEN();
-if (g_model.displayTimers) {
-for (uint8_t i=0; i<2; i++) {
-if (g_model.timers[i].mode) {
-TimerState & timerState = timersStates[i];
-uint8_t y = (i == 0 ? 16 : 36);
-drawTimerWithMode(1, y, timerState.val, g_model.timers[i].mode, RIGHT | DBLSIZE);
-}
-}
-}
-displayBattVoltage();
-drawExternalAntennaAndRSSI();
-lcdDrawText(MODELNAME_X, MODELNAME_Y, g_model.header.name, ZCHAR | BIGSIZE);
-uint8_t phase = mixerCurrentFlightMode;
-displayTrims(phase);
+ // Standardowy widok główny OpenTX dla pozostałych ekranów
+  doMainScreenGraphics();
+
+  uint8_t phase = mixerCurrentFlightMode;
+  if (g_model.flightModeData[phase].name[0] != '\0') {
+    lcdDrawSizedText(PHASE_X, PHASE_Y, g_model.flightModeData[phase].name, sizeof(g_model.flightModeData[phase].name), ZCHAR | PHASE_FLAGS);
+  }
+
+  for (uint8_t i=0; i<2; i++) {
+    if (g_model.timers[i].mode) {
+      uint8_t y = (i == 0 ? 16 : 36);
+      drawTimerWithMode(1, y, i, RIGHT | DBLSIZE);
+    }
+  }
+
+  displayBattVoltage();
+  drawExternalAntennaAndRSSI();
+
+  lcdDrawText(MODELNAME_X, MODELNAME_Y, g_model.header.name, ZCHAR | BIGSIZE);
+
+  displayTrims(phase);
 }
