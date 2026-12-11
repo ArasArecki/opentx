@@ -284,119 +284,121 @@ void onMainViewMenu(const char *result)
 #endif
 }
 // Rysowanie małych ikonek (wyraźna satelita, dynamiczna bateria TX, antena)
+// Rysowanie dynamicznej baterii TX i 4 wzrastających słupków sygnału RX (wiersz Y: 1..7)
 void drawSmallIcons()
 {
-  // 1. Ikonka satelity 8x8 px (X: 50..57, Y: 0..7)
-  lcdDrawSolidFilledRect(50, 0, 2, 2); // Lewy górny panel
-  lcdDrawLine(52, 2, 55, 5);           // Korpus po skosie
-  lcdDrawLine(53, 2, 55, 4);
-  lcdDrawSolidFilledRect(56, 6, 2, 2); // Prawy dolny panel
-  lcdDrawPoint(55, 1);                 // Czasza anteny
-  lcdDrawPoint(56, 2);
-
-  // 2. Dynamiczna ikonka baterii radia TX (X: 73..84)
-  lcdDrawRect(73, 1, 10, 6);
-  lcdDrawSolidFilledRect(83, 2, 2, 4); // Biegun +
-  // Obliczenie wypełnienia (od 4.2V = 42 do 5.8V = 58 -> 0..8 pionowych kresek)
-  int bars = (g_vbat100mV - 42) / 2;
+  // 1. Dynamiczna ikonka baterii radia TX (X: 67..78, Y: 2..7)
+  lcdDrawRect(67, 2, 10, 6);
+  lcdDrawSolidFilledRect(77, 3, 2, 4); // Biegun +
+  int bars = (g_vbat100mV - 42) / 2;   // 4.2V..5.8V -> 0..8 pionowych kresek
   if (bars < 0) bars = 0;
   if (bars > 8) bars = 8;
   for (int i = 0; i < bars; i++) {
-    lcdDrawSolidVerticalLine(74 + i, 2, 4);
+    lcdDrawSolidVerticalLine(68 + i, 3, 4);
   }
 
-  // 3. Ikonka antenki przy sygnale RX (X: 109..113)
-  lcdDrawSolidVerticalLine(111, 2, 5);
-  lcdDrawLine(109, 1, 111, 3);
-  lcdDrawLine(113, 1, 111, 3);
+  // 2. 4 wzrastające kreski sygnału RX (X: 102..108, Y: 2..7)
+  for (uint8_t i = 0; i < 4; i++) {
+    lcdDrawSolidFilledRect(102 + i * 2, 7 - (i + 1), 1, i + 2);
+  }
 }
 
-// Nowy kształt łódki katamaranu (28x31 px, X: 50..77, Y: 19..49)
+// Smuklejszy katamaran (24x30 px, X: 52..75, Y: 19..48) z prostą rufą i obrysowymi dziobami
 void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
 {
-  const coord_t x0 = 50;
-  const coord_t y0 = 19;
+  const coord_t x0 = 52; // lewa krawędź kadłuba (52..75 -> środek 64)
+  const coord_t y0 = 19; // górny czubek dziobu
 
-  // --- LEWY PŁYWAK ---
+  // --- LEWY PŁYWAK (X = x0..x0+5, szerokość 6px) ---
+  // Dziób - sam obrys (bez wypełnienia)
   lcdDrawPoint(x0 + 3, y0 + 0);
-  lcdDrawLine(x0 + 2, y0 + 1, x0 + 4, y0 + 1);
-  lcdDrawLine(x0 + 2, y0 + 2, x0 + 4, y0 + 2);
-  lcdDrawLine(x0 + 1, y0 + 3, x0 + 5, y0 + 3);
-  lcdDrawLine(x0 + 1, y0 + 4, x0 + 5, y0 + 4);
+  lcdDrawPoint(x0 + 2, y0 + 1); lcdDrawPoint(x0 + 4, y0 + 1);
+  lcdDrawPoint(x0 + 2, y0 + 2); lcdDrawPoint(x0 + 4, y0 + 2);
+  lcdDrawPoint(x0 + 1, y0 + 3); lcdDrawPoint(x0 + 5, y0 + 3);
+  lcdDrawPoint(x0 + 1, y0 + 4); lcdDrawPoint(x0 + 5, y0 + 4);
+  // Burty i detal pokładu pływaka
   lcdDrawSolidVerticalLine(x0 + 0, y0 + 5, 22);
   lcdDrawSolidVerticalLine(x0 + 5, y0 + 5, 22);
   lcdDrawRect(x0 + 2, y0 + 8, 2, 15);
+  // Rufa / silnik - pełne wypełnienie pikselami
   lcdDrawLine(x0 + 1, y0 + 27, x0 + 4, y0 + 27);
   lcdDrawLine(x0 + 1, y0 + 28, x0 + 4, y0 + 28);
   lcdDrawLine(x0 + 2, y0 + 29, x0 + 3, y0 + 29);
 
-  // --- PRAWY PŁYWAK ---
-  lcdDrawPoint(x0 + 24, y0 + 0);
-  lcdDrawLine(x0 + 23, y0 + 1, x0 + 25, y0 + 1);
-  lcdDrawLine(x0 + 23, y0 + 2, x0 + 25, y0 + 2);
-  lcdDrawLine(x0 + 22, y0 + 3, x0 + 26, y0 + 3);
-  lcdDrawLine(x0 + 22, y0 + 4, x0 + 26, y0 + 4);
-  lcdDrawSolidVerticalLine(x0 + 22, y0 + 5, 22);
-  lcdDrawSolidVerticalLine(x0 + 27, y0 + 5, 22);
-  lcdDrawRect(x0 + 24, y0 + 8, 2, 15);
-  lcdDrawLine(x0 + 23, y0 + 27, x0 + 26, y0 + 27);
-  lcdDrawLine(x0 + 23, y0 + 28, x0 + 26, y0 + 28);
-  lcdDrawLine(x0 + 24, y0 + 29, x0 + 25, y0 + 29);
+  // --- PRAWY PŁYWAK (X = x0+18..x0+23, szerokość 6px) ---
+  // Dziób - sam obrys (bez wypełnienia)
+  lcdDrawPoint(x0 + 20, y0 + 0);
+  lcdDrawPoint(x0 + 19, y0 + 1); lcdDrawPoint(x0 + 21, y0 + 1);
+  lcdDrawPoint(x0 + 19, y0 + 2); lcdDrawPoint(x0 + 21, y0 + 2);
+  lcdDrawPoint(x0 + 18, y0 + 3); lcdDrawPoint(x0 + 22, y0 + 3);
+  lcdDrawPoint(x0 + 18, y0 + 4); lcdDrawPoint(x0 + 22, y0 + 4);
+  // Burty i detal pokładu pływaka
+  lcdDrawSolidVerticalLine(x0 + 18, y0 + 5, 22);
+  lcdDrawSolidVerticalLine(x0 + 23, y0 + 5, 22);
+  lcdDrawRect(x0 + 20, y0 + 8, 2, 15);
+  // Rufa / silnik - pełne wypełnienie pikselami
+  lcdDrawLine(x0 + 19, y0 + 27, x0 + 22, y0 + 27);
+  lcdDrawLine(x0 + 19, y0 + 28, x0 + 22, y0 + 28);
+  lcdDrawLine(x0 + 20, y0 + 29, x0 + 21, y0 + 29);
 
-  // --- POKŁAD I BELKA RUFOWA ---
-  lcdDrawSolidHorizontalLine(x0 + 6, y0 + 5, 16);
-  lcdDrawSolidHorizontalLine(x0 + 6, y0 + 26, 16);
-  lcdDrawLine(x0 + 6, y0 + 27, x0 + 8, y0 + 29);
-  lcdDrawLine(x0 + 8, y0 + 29, x0 + 10, y0 + 29);
-  lcdDrawLine(x0 + 10, y0 + 29, x0 + 11, y0 + 30);
-  lcdDrawSolidHorizontalLine(x0 + 11, y0 + 30, 6);
-  lcdDrawLine(x0 + 16, y0 + 30, x0 + 17, y0 + 29);
-  lcdDrawLine(x0 + 17, y0 + 29, x0 + 19, y0 + 29);
-  lcdDrawLine(x0 + 19, y0 + 29, x0 + 21, y0 + 27);
+  // --- POKŁAD I PROSTA RUFA (przestrzeń 12px: x0+6..x0+17) ---
+  lcdDrawSolidHorizontalLine(x0 + 6, y0 + 5, 12);
+  lcdDrawSolidHorizontalLine(x0 + 6, y0 + 26, 12);
 
-  // --- CENTRALNA KOMORA ZANĘTOWA ---
-  lcdDrawRect(x0 + 7, y0 + 8, 14, 16);
+  // --- CENTRALNA KOMORA ZANĘTOWA (10x16 px, z 1px luzu od pływaków) ---
+  lcdDrawRect(x0 + 7, y0 + 8, 10, 16);
   if (klapaZamknieta) {
-    lcdDrawSolidFilledRect(x0 + 9, y0 + 10, 10, 12);
+    lcdDrawSolidFilledRect(x0 + 9, y0 + 10, 6, 12); // KLAPA: CLOSED
   } else {
-    lcdDrawRect(x0 + 9, y0 + 10, 10, 12);
+    lcdDrawRect(x0 + 9, y0 + 10, 6, 12);            // KLAPA: OPEN
   }
 
   // --- PROMIENIE ŚWIATEŁ PRZY LED:ON ---
   if (ledWlaczone) {
+    // Przednie światła
     lcdDrawLine(x0 - 2, y0 + 3, x0 - 4, y0 + 1);
     lcdDrawLine(x0 - 2, y0 + 6, x0 - 5, y0 + 6);
-    lcdDrawLine(x0 + 29, y0 + 3, x0 + 31, y0 + 1);
-    lcdDrawLine(x0 + 29, y0 + 6, x0 + 32, y0 + 6);
-
+    lcdDrawLine(x0 + 25, y0 + 3, x0 + 27, y0 + 1);
+    lcdDrawLine(x0 + 25, y0 + 6, x0 + 28, y0 + 6);
+    // Tylne światła
     lcdDrawLine(x0 - 2, y0 + 24, x0 - 5, y0 + 24);
     lcdDrawLine(x0 - 2, y0 + 27, x0 - 4, y0 + 29);
-    lcdDrawLine(x0 + 29, y0 + 24, x0 + 32, y0 + 24);
-    lcdDrawLine(x0 + 29, y0 + 27, x0 + 31, y0 + 29);
+    lcdDrawLine(x0 + 25, y0 + 24, x0 + 28, y0 + 24);
+    lcdDrawLine(x0 + 25, y0 + 27, x0 + 27, y0 + 29);
   }
 }
 
-// Główny ekran Aras Fishboat
+// Główny ekran Aras Fishboat z pełną telemetrią
 void displayArasFishboatScreen()
 {
   lcdClear();
 
+  // --- ODCZYT CZUJNIKÓW Z TELEMETRII ---
+  int distHome = isTelemetryFieldAvailable(5) ? telemetryItems[5].value : 0;   // Czujnik 6: Dist (m)
+  int speedVal = isTelemetryFieldAvailable(7) ? telemetryItems[7].value : 0;   // Czujnik 8: GSpd
+  int sats     = isTelemetryFieldAvailable(13) ? telemetryItems[13].value : 0; // Czujnik 14: Sats
+  int boatVolt = isTelemetryFieldAvailable(14) ? telemetryItems[14].value : 0; // Czujnik 15: A3 (bateria łódki)
+  int rssiVal  = TELEMETRY_RSSI();                                             // Zasięg RX (%)
+
   // ==========================================
-  // 1. GÓRNY PASEK STATUSU (Y: 0..8)
+  // 1. GÓRNY PASEK STATUSU (1px góra, Y: 1..7, linia na Y=9)
   // ==========================================
-  lcdDrawSizedText(1, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
+  lcdDrawSizedText(1, 1, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
   drawSmallIcons();
-  lcdDrawNumber(59, 0, 0, LEFT); // Liczba satelitów GPS
 
-  // Napięcie radia (TX)
-  putsVBat(86, 0, LEFT);
+  // Sekcja 1: Satelity "S:" + dynamiczna wartość z czujnika 14 (X: 48..63)
+  lcdDrawText(48, 1, "S:", SMLSIZE);
+  lcdDrawNumber(lcdLastRightPos, 1, sats, SMLSIZE | LEFT);
 
-  // Słupki sygnału RX
-  for (uint8_t i = 0; i < 4; i++) {
-    lcdDrawSolidFilledRect(114 + i * 2, 6 - i, 1, i + 1);
-  }
-  lcdDrawText(123, 0, "%", SMLSIZE);
-  lcdDrawSolidHorizontalLine(0, 8, LCD_W);
+  // Sekcja 2: Napięcie baterii radia TX obok ikony baterii (X: 80..98)
+  putsVBat(80, 1, SMLSIZE | LEFT);
+
+  // Sekcja 3: Dynamiczny zasięg RX w % obok 4 kresek (X: 110..127)
+  lcdDrawNumber(110, 1, rssiVal, SMLSIZE | LEFT);
+  lcdDrawText(lcdLastRightPos, 1, "%", SMLSIZE);
+
+  // Linia pozioma na 10. pikselu od góry (Y = 9, 1px przerwy pod czcionką)
+  lcdDrawSolidHorizontalLine(0, 9, LCD_W);
 
   // ==========================================
   // 2. LEWA KOLUMNA (ŁOWISKO, PUNKT, PRĘDKOŚĆ)
@@ -408,24 +410,23 @@ void displayArasFishboatScreen()
   if (punkt < 0) { punkt = 0; g_model.flightModeData[0].gvars[1] = 0; }
   else if (punkt > 9) { punkt = 9; g_model.flightModeData[0].gvars[1] = 9; }
 
-  // Ramka 1: ŁOWISKO (pojedyncza cyfra 0..9 w MIDSIZE)
-  lcdDrawRect(1, 10, 43, 21);
+  // Ramka 1: ŁOWISKO (pojedyncza cyfra 0..9 na środku)
+  lcdDrawRect(1, 11, 43, 20);
   const char* lowiskoLbl = "LOWISKO";
   uint8_t lowiskoW = getTextWidth(lowiskoLbl, strlen(lowiskoLbl), SMLSIZE);
-  lcdDrawText(22 - (lowiskoW / 2), 12, lowiskoLbl, SMLSIZE);
-  lcdDrawNumber(22, 18, lowisko, MIDSIZE | CENTERED);
+  lcdDrawText(22 - (lowiskoW / 2), 13, lowiskoLbl, SMLSIZE);
+  lcdDrawNumber(22, 19, lowisko, MIDSIZE | CENTERED);
 
-  // Ramka 2: PUNKT (pojedyncza cyfra 0..9 w MIDSIZE)
+  // Ramka 2: PUNKT (pojedyncza cyfra 0..9 na środku)
   lcdDrawRect(1, 33, 43, 21);
   const char* punktLbl = "PUNKT";
   uint8_t punktW = getTextWidth(punktLbl, strlen(punktLbl), SMLSIZE);
   lcdDrawText(22 - (punktW / 2), 35, punktLbl, SMLSIZE);
-  lcdDrawNumber(22, 41, punkt, MIDSIZE | CENTERED);
+  lcdDrawNumber(22, 42, punkt, MIDSIZE | CENTERED);
 
-  // Prędkość łódki
-  const char* speedText = "0.0m/s";
-  uint8_t speedW = getTextWidth(speedText, strlen(speedText), SMLSIZE);
-  lcdDrawText(22 - (speedW / 2), 56, speedText, SMLSIZE);
+  // Dynamiczna prędkość łódki (m/s)
+  lcdDrawNumber(11, 56, speedVal / 10, SMLSIZE | PREC1);
+  lcdDrawText(lcdLastRightPos, 56, "m/s", SMLSIZE);
 
   // ==========================================
   // 3. ŚRODKOWA KOLUMNA (TRYB SWC/CH5, ŁÓDKA, LED)
@@ -442,7 +443,7 @@ void displayArasFishboatScreen()
   }
 
   uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
-  lcdDrawText(64 - (textWidth / 2), 10, trybText, BOLD);
+  lcdDrawText(64 - (textWidth / 2), 11, trybText, BOLD);
 
   // Stan klapy (CH6) oraz świateł LED (CH8)
   bool klapaZamknieta = (channelOutputs[5] <= 0);
@@ -457,22 +458,31 @@ void displayArasFishboatScreen()
   lcdDrawText(64 - (ledWidth / 2), 55, ledText, SMLSIZE);
 
   // ==========================================
-  // 4. PRAWA KOLUMNA (HOME, BATERIA ŁÓDKI, KLAPA)
+  // 4. PRAWA KOLUMNA (HOME, BATERIA ŁÓDKI A3, KLAPA)
   // ==========================================
-  lcdDrawRect(84, 10, 43, 21);
+  lcdDrawRect(84, 11, 43, 20);
   const char* homeLbl = "HOME:";
   uint8_t homeLblW = getTextWidth(homeLbl, strlen(homeLbl), SMLSIZE);
-  lcdDrawText(105 - (homeLblW / 2), 12, homeLbl, SMLSIZE);
-  const char* distText = "0m";
-  uint8_t distW = getTextWidth(distText, strlen(distText), 0);
-  lcdDrawText(105 - (distW / 2), 21, distText, 0);
+  lcdDrawText(105 - (homeLblW / 2), 13, homeLbl, SMLSIZE);
 
+  // Dynamiczny dystans HOME (m)
+  int distDigits = (distHome >= 100) ? 3 : ((distHome >= 10) ? 2 : 1);
+  int distWidth  = (distDigits + 1) * 5;
+  int distX      = 84 + (43 - distWidth) / 2;
+  lcdDrawNumber(distX, 21, distHome, SMLSIZE);
+  lcdDrawText(lcdLastRightPos, 21, "m", SMLSIZE);
+
+  // Ramka 2: Bateria łódki z czujnika telemetrii A3
   lcdDrawRect(84, 33, 39, 15);
   lcdDrawSolidFilledRect(123, 37, 3, 7);
-  const char* voltText = "0.0V";
-  uint8_t voltW = getTextWidth(voltText, strlen(voltText), 0);
-  lcdDrawText(103 - (voltW / 2), 37, voltText, 0);
+  int voltDeci  = boatVolt / 10;
+  int voltChars = (voltDeci >= 100) ? 5 : 4;
+  int voltWidth = voltChars * 5 - 1;
+  int voltX     = 84 + (39 - voltWidth) / 2;
+  lcdDrawNumber(voltX, 37, voltDeci, SMLSIZE | PREC1);
+  lcdDrawText(lcdLastRightPos, 37, "V", SMLSIZE);
 
+  // Status Klapy
   const char* klapaLbl = "KLAPA:";
   uint8_t klapaLblW = getTextWidth(klapaLbl, strlen(klapaLbl), SMLSIZE);
   lcdDrawText(105 - (klapaLblW / 2), 49, klapaLbl, SMLSIZE);
