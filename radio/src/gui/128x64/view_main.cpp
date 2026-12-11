@@ -388,13 +388,13 @@ lcdDrawRect(1, 10, 43, 21);
 const char* lowiskoLbl = "LOWISKO";
 uint8_t lowiskoW = getTextWidth(lowiskoLbl, strlen(lowiskoLbl), SMLSIZE);
 lcdDrawText(22 - (lowiskoW / 2), 12, lowiskoLbl, SMLSIZE);
-lcdDrawNumber(22, 18, lowisko, DBLSIZE | CENTER);
+lcdDrawNumber(22, 18, lowisko, DBLSIZE | CENTERED);
 // Ramka 2: PUNKT (wiersz nagłówka Y = 35)
 lcdDrawRect(1, 33, 43, 21);
 const char* punktLbl = "PUNKT";
 uint8_t punktW = getTextWidth(punktLbl, strlen(punktLbl), SMLSIZE);
 lcdDrawText(22 - (punktW / 2), 35, punktLbl, SMLSIZE);
-lcdDrawNumber(22, 41, punkt, DBLSIZE | CENTER);
+lcdDrawNumber(22, 41, punkt, DBLSIZE | CENTERED );
 // Prędkość łódki wycentrowana w lewej kolumnie (X = 22)
 const char* speedText = "0.0m/s";
 uint8_t speedW = getTextWidth(speedText, strlen(speedText), SMLSIZE);
