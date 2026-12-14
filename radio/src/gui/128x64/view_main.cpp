@@ -354,14 +354,14 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   // --- 3 KRESKI ŚWIATEŁ LED PO LEWEJ I PRAWEJ (tylko gdy LED:ON) ---
   if (ledWlaczone) {
     // 3 promienie z lewej strony
-    lcdDrawLine(47, 16, 49, 18);
-    lcdDrawLine(47, 19, 49, 19);
-    lcdDrawLine(47, 22, 49, 20);
+    lcdDrawLine(47, 16, 49, 18); // górna kreska
+    lcdDrawLine(47, 19, 49, 19); // środkowa kreska
+    lcdDrawLine(47, 22, 49, 20); // dolna kreska
 
     // 3 promienie z prawej strony
-    lcdDrawLine(81, 16, 79, 18);
-    lcdDrawLine(81, 19, 79, 19);
-    lcdDrawLine(81, 22, 79, 20);
+    lcdDrawLine(81, 16, 79, 18); // górna kreska
+    lcdDrawLine(81, 19, 79, 19); // środkowa kreska
+    lcdDrawLine(81, 22, 79, 20); // dolna kreska
   }
 }
 
@@ -383,9 +383,12 @@ void drawHomeIcon(coord_t x, coord_t y)
 // Ikonka akumulatora łódki (11x8 px, X: 90, Y: 32)
 void drawBatteryIcon(coord_t x, coord_t y)
 {
+  // Zaciski akumulatora
   lcdDrawSolidHorizontalLine(x + 2, y + 0, 2);
   lcdDrawSolidHorizontalLine(x + 7, y + 0, 2);
+  // Obudowa akumulatora
   lcdDrawRect(x, y + 1, 11, 7);
+  // Symbol + po lewej i - po prawej
   lcdDrawSolidHorizontalLine(x + 2, y + 4, 3);
   lcdDrawSolidVerticalLine(x + 3, y + 3, 3);
   lcdDrawSolidHorizontalLine(x + 7, y + 4, 2);
@@ -409,8 +412,11 @@ void displayArasFishboatScreen()
   lcdClear();
 
   // --- ODCZYT CZUJNIKÓW Z TELEMETRII ---
-  int sats    = isTelemetryFieldAvailable(13) ? telemetryItems[13].value : 0; // Czujnik 14: Sats
-  int rssiVal = TELEMETRY_RSSI();                                             // Zasięg RX (%)
+  int distHome = isTelemetryFieldAvailable(5) ? telemetryItems[5].value : 0;   // Czujnik 6: Dist (m)
+  int speedVal = isTelemetryFieldAvailable(7) ? telemetryItems[7].value : 0;   // Czujnik 8: GSpd
+  int sats     = isTelemetryFieldAvailable(13) ? telemetryItems[13].value : 0; // Czujnik 14: Sats
+  int boatVolt = isTelemetryFieldAvailable(14) ? telemetryItems[14].value : 0; // Czujnik 15: A3 (bateria łódki)
+  int rssiVal  = TELEMETRY_RSSI();                                             // Zasięg RX (%)
 
   // ==========================================
   // 1. GÓRNY PASEK STATUSU (Y: 0..6, linia na Y=7)
@@ -486,30 +492,22 @@ void displayArasFishboatScreen()
   lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
   lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
 
-  // Sekcja 1: Domek + Dystans HOME (sensor nr 6 -> indeks 5)
+  // Sekcja 1: Domek + Dystans HOME (m)
   drawHomeIcon(91, 13);
-  if (g_model.telemetrySensors[5].label[0] != 0) {
-    drawSensorCustomValue(103, 15, 5, SMLSIZE | LEFT);
-  } else {
-    lcdDrawText(103, 15, "---", SMLSIZE);
-  }
+  lcdDrawNumber(103, 15, distHome, SMLSIZE | LEFT);
+  lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
 
-  // Sekcja 2: Akumulator + Napięcie baterii łódki A3 (sensor nr 15 -> indeks 14)
+  // Sekcja 2: Akumulator + Napięcie baterii łódki z czujnika A3 (V)
   drawBatteryIcon(90, 32);
-  if (g_model.telemetrySensors[14].label[0] != 0) {
-    drawSensorCustomValue(104, 34, 14, SMLSIZE | LEFT);
-  } else {
-    lcdDrawText(104, 34, "---", SMLSIZE);
-  }
+  lcdDrawNumber(104, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
+  lcdDrawText(lcdLastRightPos, 34, "V", SMLSIZE);
 
-  // Sekcja 3: Prędkościomierz + Prędkość łódki GSpd (sensor nr 8 -> indeks 7)
+  // Sekcja 3: Prędkościomierz + Prędkość łódki (m/s)
   drawSpeedIcon(91, 52);
-  if (g_model.telemetrySensors[7].label[0] != 0) {
-    drawSensorCustomValue(102, 53, 7, SMLSIZE | LEFT);
-  } else {
-    lcdDrawText(102, 53, "---", SMLSIZE);
-  }
+  lcdDrawNumber(102, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
+  lcdDrawText(lcdLastRightPos, 53, "m/s", SMLSIZE);
 }
+
 
 void menuMainView(event_t event)
 {
