@@ -308,7 +308,7 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   lcdDrawPoint(72, 19);
   lcdDrawPoint(72, 20);
   lcdDrawPoint(72, 21);
-cdDrawPoint(74, 19);
+lcdDrawPoint(74, 19);
 lcdDrawPoint(73, 20); lcdDrawPoint(74, 20); lcdDrawPoint(75, 20);
 lcdDrawPoint(74, 21);
 lcdDrawSolidVerticalLine(72, 23, 25);
