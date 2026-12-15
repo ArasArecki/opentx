@@ -1,23 +1,3 @@
-/*
- * Copyright (C) OpenTX
- *
- * Based on code named
- *   th9x - http://code.google.com/p/th9x
- *   er9x - http://code.google.com/p/er9x
- *   gruvin9x - http://code.google.com/p/gruvin9x
- *
- * License GPLv2: http://www.gnu.org/licenses/gpl-2.0.html
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 2 as
- * published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- */
-
 #include "opentx.h"
 
 #define BIGSIZE       DBLSIZE
@@ -37,7 +17,7 @@
 #define VBATT_Y       (2*FH)
 #define VBATTUNIT_Y   (3*FH)
 #define REBOOT_X      (2)
-#define BAR_HEIGHT    (BOX_WIDTH-1l) // don't remove the l here to force 16bits maths on 9X
+#define BAR_HEIGHT    (BOX_WIDTH-1l)
 #define TRIM_LEN      21
 #define TRIM_LH_X     (TRIM_LEN+4)
 #define TRIM_LV_X     3
@@ -56,7 +36,6 @@
 #endif
 #define CLOCK_X       53
 #define CLOCK_Y       57
-
 
 void drawExternalAntennaAndRSSI()
 {
@@ -80,10 +59,9 @@ void drawExternalAntennaAndRSSI()
 
 void drawPotsBars()
 {
-  // Optimization by Mike Blandford
   for (uint8_t x=LCD_W/2 - (NUM_POTS+NUM_SLIDERS-1) * 5 / 2, i=NUM_STICKS; i<NUM_STICKS+NUM_POTS+NUM_SLIDERS; x+=5, i++) {
     if (IS_POT_SLIDER_AVAILABLE(i)) {
-      uint8_t len = ((calibratedAnalogs[i]+RESX)*BAR_HEIGHT/(RESX*2))+1l;  // calculate once per loop
+      uint8_t len = ((calibratedAnalogs[i]+RESX)*BAR_HEIGHT/(RESX*2))+1l;
       V_BAR(x, LCD_H-8, len);
     }
   }
@@ -110,7 +88,6 @@ void displayTrims(uint8_t phase)
   static uint8_t vert[4] = {0, 1, 1, 0};
 
   for (uint8_t i = 0; i < 4; i++) {
-
     if (getRawTrimValue(phase, i).mode == TRIM_MODE_NONE)
       continue;
 
@@ -273,7 +250,7 @@ void onMainViewMenu(const char *result)
   }
 #if defined(PWR_BUTTON_SWITCH) && !defined(PWR_BUTTON_EMULATED)
   else if (result == STR_SAVEALLDATA) {
-    watchdogSuspend(200); // 2s
+    watchdogSuspend(200);
     saveAllData();
   }
 #endif
@@ -287,28 +264,25 @@ void onMainViewMenu(const char *result)
 // Rysowanie małych ikonek (dynamiczna bateria TX na X=67, 4 słupki sygnału RX na X=101)
 void drawSmallIcons()
 {
-  // 1. Dynamiczna ikonka baterii radia TX (X = 67)
   lcdDrawRect(67, 0, 10, 6);
-  lcdDrawSolidFilledRect(77, 1, 2, 4); // Biegun +
-  int bars = (g_vbat100mV - 42) / 2;   // 4.2V..5.8V -> 0..8 pionowych kresek
+  lcdDrawSolidFilledRect(77, 1, 2, 4);
+  int bars = (g_vbat100mV - 42) / 2;
   if (bars < 0) bars = 0;
   if (bars > 8) bars = 8;
   for (int i = 0; i < bars; i++) {
     lcdDrawSolidVerticalLine(68 + i, 1, 4);
   }
 
-  // 2. 4 wzrastające kreski sygnału RX (X = 101)
   lcdDrawSolidVerticalLine(101, 3, 3);
   lcdDrawSolidVerticalLine(103, 2, 4);
   lcdDrawSolidVerticalLine(105, 1, 5);
   lcdDrawSolidVerticalLine(107, 0, 6);
 }
 
-// Rysowanie łódki zgodnie z poprawkami pikseli ze zdjęcia (czarne kropki dodane, czerwona usunięta)
+// Rysowanie łódki (ciągłe pływaki, krzyżyki reflektorów, pełna klapa, 3 promienie LED)
 void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
 {
-  // --- LEWY PŁYWAK (X: 51..56, Y: 14..47) ---
-  // Dziób lewego pływaka
+  // Lewy pływak
   lcdDrawPoint(53, 14); lcdDrawPoint(54, 14);
   lcdDrawPoint(52, 15); lcdDrawPoint(55, 15);
   lcdDrawPoint(52, 16); lcdDrawPoint(55, 16);
@@ -318,17 +292,14 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   lcdDrawPoint(56, 20);
   lcdDrawPoint(56, 21);
 
-  // Krzyżyk reflektora na lewym pływaku
   lcdDrawPoint(54, 19);
   lcdDrawPoint(53, 20); lcdDrawPoint(54, 20); lcdDrawPoint(55, 20);
   lcdDrawPoint(54, 21);
 
-  // Burty lewego pływaka (zewnętrzna burta od Y=17)
-  lcdDrawSolidVerticalLine(51, 17, 31); // X=51, Y: 17..47
-  lcdDrawSolidVerticalLine(56, 23, 25); // X=56, Y: 23..47
+  lcdDrawSolidVerticalLine(51, 17, 31);
+  lcdDrawSolidVerticalLine(56, 23, 25);
 
-  // --- PRAWY PŁYWAK (X: 72..77, Y: 14..47) ---
-  // Dziób prawego pływaka
+  // Prawy pływak
   lcdDrawPoint(74, 14); lcdDrawPoint(75, 14);
   lcdDrawPoint(73, 15); lcdDrawPoint(76, 15);
   lcdDrawPoint(73, 16); lcdDrawPoint(76, 16);
@@ -337,435 +308,377 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   lcdDrawPoint(72, 19);
   lcdDrawPoint(72, 20);
   lcdDrawPoint(72, 21);
-
-  // Krzyżyk reflektora na prawym pływaku
-  lcdDrawPoint(74, 19);
-  lcdDrawPoint(73, 20); lcdDrawPoint(74, 20); lcdDrawPoint(75, 20);
-  lcdDrawPoint(74, 21);
-
-  // Burty prawego pływaka (zewnętrzna burta od Y=17)
-  lcdDrawSolidVerticalLine(72, 23, 25); // X=72, Y: 23..47
-  lcdDrawSolidVerticalLine(77, 17, 31); // X=77, Y: 17..47
-
-  // --- POKŁAD I RUFA ---
-  lcdDrawSolidHorizontalLine(56, 23, 17); // Przednia belka pokładu (X: 56..72)
-  lcdDrawSolidHorizontalLine(57, 47, 15); // Tylna belka pokładu (X: 57..71)
-
-  // --- SILNIKI / RUFA PŁYWAKÓW ---
-  lcdDrawSolidHorizontalLine(52, 48, 4);
-  lcdDrawSolidHorizontalLine(52, 49, 4);
-  lcdDrawSolidHorizontalLine(73, 48, 4);
-  lcdDrawSolidHorizontalLine(73, 49, 4);
-
-  // --- CENTRALNA KOMORA ZANĘTOWA (obrys 13x19 px, X: 58..70, Y: 25..43) ---
-  lcdDrawRect(58, 25, 13, 19);
-  if (klapaZamknieta) {
-    lcdDrawSolidFilledRect(59, 26, 11, 17); // Pełne wypełnienie całego wnętrza komory
-  }
-
-  // --- 3 KRESKI ŚWIATEŁ LED PO LEWEJ I PRAWEJ (tylko gdy LED:ON) ---
-  if (ledWlaczone) {
-    // 3 promienie z lewej strony
-    lcdDrawLine(47, 16, 49, 17);
-    lcdDrawLine(47, 19, 49, 19);
-    lcdDrawLine(47, 22, 49, 21);
-
-    // 3 promienie z prawej strony
-    lcdDrawLine(81, 16, 79, 17);
-    lcdDrawLine(81, 19, 79, 19);
-    lcdDrawLine(81, 22, 79, 21);
-  }
+cdDrawPoint(74, 19);
+lcdDrawPoint(73, 20); lcdDrawPoint(74, 20); lcdDrawPoint(75, 20);
+lcdDrawPoint(74, 21);
+lcdDrawSolidVerticalLine(72, 23, 25);
+lcdDrawSolidVerticalLine(77, 17, 31);
+// Pokład i rufa
+lcdDrawSolidHorizontalLine(56, 23, 17);
+lcdDrawSolidHorizontalLine(57, 47, 15);
+lcdDrawSolidHorizontalLine(52, 48, 4);
+lcdDrawSolidHorizontalLine(52, 49, 4);
+lcdDrawSolidHorizontalLine(73, 48, 4);
+lcdDrawSolidHorizontalLine(73, 49, 4);
+// Centralna komora zanętowa
+lcdDrawRect(58, 25, 13, 19);
+if (klapaZamknieta) {
+lcdDrawSolidFilledRect(59, 26, 11, 17);
 }
-
-// Ikonka domku przy dystansie HOME (9x8 px, X: 91, Y: 13)
+// 3 promienie świateł LED po bokach
+if (ledWlaczone) {
+lcdDrawLine(47, 16, 49, 17);
+lcdDrawLine(47, 19, 49, 19);
+lcdDrawLine(47, 22, 49, 21);
+lcdDrawLine(81, 16, 79, 17);
+lcdDrawLine(81, 19, 79, 19);
+lcdDrawLine(81, 22, 79, 21);
+}
+}
 void drawHomeIcon(coord_t x, coord_t y)
 {
-  lcdDrawPoint(x + 4, y + 0);
-  lcdDrawSolidHorizontalLine(x + 3, y + 1, 3);
-  lcdDrawSolidHorizontalLine(x + 2, y + 2, 5);
-  lcdDrawSolidHorizontalLine(x + 1, y + 3, 7);
-  lcdDrawSolidHorizontalLine(x + 0, y + 4, 9);
-  lcdDrawSolidHorizontalLine(x + 1, y + 5, 7);
-  lcdDrawSolidHorizontalLine(x + 1, y + 6, 2);
-  lcdDrawSolidHorizontalLine(x + 6, y + 6, 2);
-  lcdDrawSolidHorizontalLine(x + 1, y + 7, 2);
-  lcdDrawSolidHorizontalLine(x + 6, y + 7, 2);
+lcdDrawPoint(x + 4, y + 0);
+lcdDrawSolidHorizontalLine(x + 3, y + 1, 3);
+lcdDrawSolidHorizontalLine(x + 2, y + 2, 5);
+lcdDrawSolidHorizontalLine(x + 1, y + 3, 7);
+lcdDrawSolidHorizontalLine(x + 0, y + 4, 9);
+lcdDrawSolidHorizontalLine(x + 1, y + 5, 7);
+lcdDrawSolidHorizontalLine(x + 1, y + 6, 2);
+lcdDrawSolidHorizontalLine(x + 6, y + 6, 2);
+lcdDrawSolidHorizontalLine(x + 1, y + 7, 2);
+lcdDrawSolidHorizontalLine(x + 6, y + 7, 2);
 }
-
-// Ikonka akumulatora łódki (11x8 px, X: 90, Y: 32)
 void drawBatteryIcon(coord_t x, coord_t y)
 {
-  lcdDrawSolidHorizontalLine(x + 2, y + 0, 2);
-  lcdDrawSolidHorizontalLine(x + 7, y + 0, 2);
-  lcdDrawRect(x, y + 1, 11, 7);
-  lcdDrawSolidHorizontalLine(x + 2, y + 4, 3);
-  lcdDrawSolidVerticalLine(x + 3, y + 3, 3);
-  lcdDrawSolidHorizontalLine(x + 7, y + 4, 2);
+lcdDrawSolidHorizontalLine(x + 2, y + 0, 2);
+lcdDrawSolidHorizontalLine(x + 7, y + 0, 2);
+lcdDrawRect(x, y + 1, 11, 7);
+lcdDrawSolidHorizontalLine(x + 2, y + 4, 3);
+lcdDrawSolidVerticalLine(x + 3, y + 3, 3);
+lcdDrawSolidHorizontalLine(x + 7, y + 4, 2);
 }
-
-// Ikonka prędkościomierza (9x7 px, X: 91, Y: 52)
 void drawSpeedIcon(coord_t x, coord_t y)
 {
-  lcdDrawSolidHorizontalLine(x + 2, y + 0, 5);
-  lcdDrawPoint(x + 1, y + 1); lcdDrawPoint(x + 4, y + 1); lcdDrawPoint(x + 7, y + 1);
-  lcdDrawPoint(x + 0, y + 2); lcdDrawPoint(x + 2, y + 2); lcdDrawPoint(x + 6, y + 2); lcdDrawPoint(x + 8, y + 2);
-  lcdDrawPoint(x + 0, y + 3); lcdDrawPoint(x + 3, y + 3); lcdDrawPoint(x + 8, y + 3);
-  lcdDrawPoint(x + 0, y + 4); lcdDrawPoint(x + 4, y + 4); lcdDrawPoint(x + 5, y + 4); lcdDrawPoint(x + 8, y + 4);
-  lcdDrawPoint(x + 0, y + 5); lcdDrawPoint(x + 1, y + 5); lcdDrawPoint(x + 4, y + 5); lcdDrawPoint(x + 5, y + 5); lcdDrawPoint(x + 7, y + 5); lcdDrawPoint(x + 8, y + 5);
-  lcdDrawPoint(x + 1, y + 6); lcdDrawPoint(x + 7, y + 6);
+lcdDrawSolidHorizontalLine(x + 2, y + 0, 5);
+lcdDrawPoint(x + 1, y + 1); lcdDrawPoint(x + 4, y + 1); lcdDrawPoint(x + 7, y + 1);
+lcdDrawPoint(x + 0, y + 2); lcdDrawPoint(x + 2, y + 2); lcdDrawPoint(x + 6, y + 2); lcdDrawPoint(x + 8, y + 2);
+lcdDrawPoint(x + 0, y + 3); lcdDrawPoint(x + 3, y + 3); lcdDrawPoint(x + 8, y + 3);
+lcdDrawPoint(x + 0, y + 4); lcdDrawPoint(x + 4, y + 4); lcdDrawPoint(x + 5, y + 4); lcdDrawPoint(x + 8, y + 4);
+lcdDrawPoint(x + 0, y + 5); lcdDrawPoint(x + 1, y + 5); lcdDrawPoint(x + 4, y + 5); lcdDrawPoint(x + 5, y + 5); lcdDrawPoint(x + 7, y + 5); lcdDrawPoint(x + 8, y + 5);
+lcdDrawPoint(x + 1, y + 6); lcdDrawPoint(x + 7, y + 6);
 }
-
-// Główny ekran Aras Fishboat z pełną telemetrią i sztywnymi pozycjami X na górnym pasku
+static int16_t prevPunktAuto = 0;
+static int8_t lastArmEventCounter = -1;
+static uint8_t tripleBeepTicks = 0;
 void displayArasFishboatScreen()
 {
-  lcdClear();
-
-  // --- ODCZYT CZUJNIKÓW Z TELEMETRII (indeksy od 0, czyli numer w radiu minus 1) ---
-  int speedVal = isTelemetryFieldAvailable(1)  ? telemetryItems[1].value  : 0; // Nr 2 na liście -> indeks 1 (GSpd)
-  int sats     = isTelemetryFieldAvailable(7)  ? telemetryItems[7].value  : 0; // Nr 8 na liście -> indeks 7 (Sats)
-  int boatVolt = isTelemetryFieldAvailable(10) ? telemetryItems[10].value : 0; // Nr 11 na liście -> indeks 10 (A3)
-  int distHome = isTelemetryFieldAvailable(26) ? telemetryItems[26].value : 0; // Nr 27 na liście -> indeks 26 (Dist)
-  int rssiVal  = TELEMETRY_RSSI();
-
-  // ==========================================
-  // 1. GÓRNY PASEK STATUSU (sztywne pozycje X)
-  // ==========================================
-  lcdDrawSizedText(0, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
-  drawSmallIcons();
-
-  // Satelity "S:" + wartość od X = 49
-  lcdDrawText(49, 0, "S:", SMLSIZE);
-  lcdDrawNumber(lcdLastRightPos, 0, sats, SMLSIZE | LEFT);
-
-  // Napięcie baterii radia TX od X = 82 (ikona baterii od X = 67)
-  putsVBat(82, 0, SMLSIZE | LEFT);
-
-  // Wartość sygnału RX w % od X = 110 (ikona sygnału od X = 101)
-  lcdDrawNumber(110, 0, rssiVal, SMLSIZE | LEFT);
-  lcdDrawText(lcdLastRightPos, 0, "%", SMLSIZE);
-
-  // Linia pozioma oddzielająca pasek statusu (Y = 7)
-  lcdDrawSolidHorizontalLine(0, 7, LCD_W);
-
-  // Linie pionowe dzielące ekran na 3 kolumny (X = 41 i X = 87)
-  lcdDrawSolidVerticalLine(41, 8, LCD_H - 8);
-  lcdDrawSolidVerticalLine(87, 8, LCD_H - 8);
-
-  // ==========================================
-  // 2. LEWA KOLUMNA (ŁOWISKO, PUNKT - wyśrodkowane w X: 0..40)
-  // ==========================================
-  int16_t lowisko = g_model.flightModeData[0].gvars[0];
-  int16_t punkt   = g_model.flightModeData[0].gvars[1];
-  if (lowisko < 0) { lowisko = 0; g_model.flightModeData[0].gvars[0] = 0; }
-  else if (lowisko > 9) { lowisko = 9; g_model.flightModeData[0].gvars[0] = 9; }
-  if (punkt < 0) { punkt = 0; g_model.flightModeData[0].gvars[1] = 0; }
-  else if (punkt > 9) { punkt = 9; g_model.flightModeData[0].gvars[1] = 9; }
-
-  // Pozioma linia oddzielająca ŁOWISKO od PUNKT (Y = 37)
-  lcdDrawSolidHorizontalLine(0, 37, 41);
-
-  // Sekcja ŁOWISKO
-  const char* lowiskoLbl = "LOWISKO";
-  uint8_t lowiskoW = getTextWidth(lowiskoLbl, strlen(lowiskoLbl), SMLSIZE);
-  lcdDrawText(20 - (lowiskoW / 2), 12, lowiskoLbl, SMLSIZE);
-  lcdDrawNumber(17, 21, lowisko, MIDSIZE | LEFT);
-
-  // Sekcja PUNKT
-  const char* punktLbl = "PUNKT";
-  uint8_t punktW = getTextWidth(punktLbl, strlen(punktLbl), SMLSIZE);
-  lcdDrawText(20 - (punktW / 2), 42, punktLbl, SMLSIZE);
-  lcdDrawNumber(17, 51, punkt, MIDSIZE | LEFT);
-
-  // ==========================================
-  // 3. ŚRODKOWA KOLUMNA (ŁÓDKA, ŚWIATŁA LED, TRYB)
-  // ==========================================
-  bool klapaZamknieta = (channelOutputs[5] <= 0);
-  bool ledWlaczone    = (channelOutputs[7] > 0);
-
-  drawBaitBoat(klapaZamknieta, ledWlaczone);
-
-  // Tryb pracy na dole (SWC / CH5)
-  const char* trybText = "RECZNY";
-  int ch5 = channelOutputs[4];
-  if (ch5 < -300) {
-    trybText = "RECZNY";
-  } else if (ch5 <= 300) {
-    trybText = "ZAPIS";
-  } else {
-    trybText = "AUTO";
-  }
-  uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
-  lcdDrawText(64 - (textWidth / 2), 54, trybText, BOLD);
-
-  // ==========================================
-  // 4. PRAWA KOLUMNA (DOMEK/HOME, AKUMULATOR A3, PRĘDKOŚĆ)
-  // ==========================================
-  lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
-  lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
-
-  // Sekcja 1: Domek + Dystans HOME (nr 27 na liście -> indeks 26)
-  drawHomeIcon(91, 13);
-  lcdDrawNumber(103, 15, distHome, SMLSIZE | LEFT);
-  lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
-
-  // Sekcja 2: Akumulator + Napięcie baterii łódki A3 (nr 11 na liście -> indeks 10)
-  drawBatteryIcon(90, 32);
-  lcdDrawNumber(104, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
-  lcdDrawText(lcdLastRightPos, 34, "V", SMLSIZE);
-
-  // Sekcja 3: Prędkościomierz + Prędkość łódki GSpd (nr 2 na liście -> indeks 1)
-  drawSpeedIcon(91, 52);
-  lcdDrawNumber(102, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
-  lcdDrawText(lcdLastRightPos, 53, "m/s", SMLSIZE);
+lcdClear();
+// Odczyt czujników z telemetrii (indeksy od 0: GSpd=1, Sats=7, A3=10, Arm=21, Dist=26)
+int speedVal = isTelemetryFieldAvailable(1)  ? telemetryItems[1].value  : 0;
+int sats     = isTelemetryFieldAvailable(7)  ? telemetryItems[7].value  : 0;
+int boatVolt = isTelemetryFieldAvailable(10) ? telemetryItems[10].value : 0;
+int distHome = isTelemetryFieldAvailable(26) ? telemetryItems[26].value : 0;
+int rssiVal  = TELEMETRY_RSSI();
+// Czujnik nr 22 -> indeks 21 (Arm)
+uint16_t armStatusWord = (g_model.telemetrySensors[21].label[0] != 0) ? (uint16_t)telemetryItems[21].value : 0;
+uint16_t savedPointsMask = armStatusWord & 0x03FF;
+int8_t armEventCounter   = (armStatusWord >> 10) & 0x0F;
+if (lastArmEventCounter == -1) {
+lastArmEventCounter = armEventCounter;
+} else if (armEventCounter != lastArmEventCounter && isTelemetryFieldAvailable(21)) {
+lastArmEventCounter = armEventCounter;
+tripleBeepTicks = 12;
 }
-
+if (tripleBeepTicks > 0) {
+if (tripleBeepTicks == 12 || tripleBeepTicks == 8 || tripleBeepTicks == 4) {
+AUDIO_KEY_PRESS();
+}
+tripleBeepTicks--;
+}
+// 1. Górny pasek statusu
+lcdDrawSizedText(0, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
+drawSmallIcons();
+lcdDrawText(49, 0, "S:", SMLSIZE);
+lcdDrawNumber(lcdLastRightPos, 0, sats, SMLSIZE | LEFT);
+putsVBat(82, 0, SMLSIZE | LEFT);
+lcdDrawNumber(110, 0, rssiVal, SMLSIZE | LEFT);
+lcdDrawText(lcdLastRightPos, 0, "%", SMLSIZE);
+lcdDrawSolidHorizontalLine(0, 7, LCD_W);
+lcdDrawSolidVerticalLine(41, 8, LCD_H - 8);
+lcdDrawSolidVerticalLine(87, 8, LCD_H - 8);
+// 2. Lewa kolumna (ŁOWISKO, PUNKT + gwiazdki)
+int ch5 = channelOutputs[4];
+bool isAutoMode = (ch5 > 300);
+int16_t lowisko = g_model.flightModeData[0].gvars[0];
+int16_t punkt   = g_model.flightModeData[0].gvars[1];
+if (lowisko < 0) { lowisko = 0; g_model.flightModeData[0].gvars[0] = 0; }
+else if (lowisko > 9) { lowisko = 9; g_model.flightModeData[0].gvars[0] = 9; }
+if (punkt < 0) { punkt = 0; g_model.flightModeData[0].gvars[1] = 0; }
+else if (punkt > 9) { punkt = 9; g_model.flightModeData[0].gvars[1] = 9; }
+if (isAutoMode) {
+uint16_t allowedMask = savedPointsMask | 0x0001;
+if (!(allowedMask & (1 << punkt))) {
+int step = (punkt > prevPunktAuto) ? 1 : -1;
+if (punkt == prevPunktAuto) step = 1;
+int16_t candidate = punkt;
+for (int i = 0; i < 10; i++) {
+if (allowedMask & (1 << candidate)) {
+punkt = candidate;
+g_model.flightModeData[0].gvars[1] = punkt;
+break;
+}
+candidate += step;
+if (candidate > 9) candidate = 0;
+if (candidate < 0) candidate = 9;
+}
+}
+}
+prevPunktAuto = punkt;
+lcdDrawSolidHorizontalLine(0, 37, 41);
+const char* lowiskoLbl = "LOWISKO";
+uint8_t lowiskoW = getTextWidth(lowiskoLbl, strlen(lowiskoLbl), SMLSIZE);
+lcdDrawText(20 - (lowiskoW / 2), 12, lowiskoLbl, SMLSIZE);
+lcdDrawNumber(17, 21, lowisko, MIDSIZE | LEFT);
+const char* punktLbl = "PUNKT";
+uint8_t punktW = getTextWidth(punktLbl, strlen(punktLbl), SMLSIZE);
+lcdDrawText(20 - (punktW / 2), 42, punktLbl, SMLSIZE);
+bool isPointSaved = (savedPointsMask & (1 << punkt)) != 0;
+if (isPointSaved) {
+lcdDrawNumber(14, 51, punkt, MIDSIZE | LEFT);
+lcdDrawText(lcdLastRightPos + 1, 51, "*", MIDSIZE);
+} else {
+lcdDrawNumber(17, 51, punkt, MIDSIZE | LEFT);
+}
+// 3. Środkowa kolumna
+bool klapaZamknieta = (channelOutputs[5] <= 0);
+bool ledWlaczone    = (channelOutputs[7] > 0);
+drawBaitBoat(klapaZamknieta, ledWlaczone);
+const char* trybText = "RECZNY";
+if (ch5 < -300) {
+trybText = "RECZNY";
+} else if (ch5 <= 300) {
+trybText = "ZAPIS";
+} else {
+trybText = "AUTO";
+}
+uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
+lcdDrawText(64 - (textWidth / 2), 54, trybText, BOLD);
+// 4. Prawa kolumna
+lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
+lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
+drawHomeIcon(91, 13);
+lcdDrawNumber(103, 15, distHome, SMLSIZE | LEFT);
+lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
+drawBatteryIcon(90, 32);
+lcdDrawNumber(104, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
+lcdDrawText(lcdLastRightPos, 34, "V", SMLSIZE);
+drawSpeedIcon(91, 52);
+lcdDrawNumber(102, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
+lcdDrawText(lcdLastRightPos, 53, "m/s", SMLSIZE);
+}
 void menuMainView(event_t event)
 {
-  uint8_t view = g_eeGeneral.view;
-  uint8_t view_base = view & 0x0f;
-
-  #define CHANNELS_PAGES ((MAX_OUTPUT_CHANNELS + 8 - 1) / 8)
-  #define CHANNELS_SEGMENT_WIDTH (54 / CHANNELS_PAGES)
-
-  switch (event) {
-    case EVT_ENTRY:
-      killEvents(KEY_EXIT);
-      killEvents(KEY_UP);
-      killEvents(KEY_DOWN);
-      break;
-
-    case EVT_KEY_NEXT_PAGE:
-      if (view_base == VIEW_INPUTS)
-        g_eeGeneral.view ^= ALTERNATE_VIEW;
-      else
-        g_eeGeneral.view = (g_eeGeneral.view + (CHANNELS_PAGES*ALTERNATE_VIEW) + ((event==EVT_KEY_PREVIOUS_PAGE) ? -ALTERNATE_VIEW : ALTERNATE_VIEW)) % (CHANNELS_PAGES*ALTERNATE_VIEW);
-      break;
-
-    case EVT_KEY_CONTEXT_MENU:
-      killEvents(event);
+uint8_t view = g_eeGeneral.view;
+uint8_t view_base = view & 0x0f;
+#define CHANNELS_PAGES ((MAX_OUTPUT_CHANNELS + 8 - 1) / 8)
+#define CHANNELS_SEGMENT_WIDTH (54 / CHANNELS_PAGES)
+switch (event) {
+case EVT_ENTRY:
+killEvents(KEY_EXIT);
+killEvents(KEY_UP);
+killEvents(KEY_DOWN);
+break;
+case EVT_KEY_NEXT_PAGE:
+if (view_base == VIEW_INPUTS)
+g_eeGeneral.view ^= ALTERNATE_VIEW;
+else
+g_eeGeneral.view = (g_eeGeneral.view + (CHANNELS_PAGES * ALTERNATE_VIEW) + ((event==EVT_KEY_PREVIOUS_PAGE) ? -ALTERNATE_VIEW : ALTERNATE_VIEW)) % (CHANNELS_PAGES * ALTERNATE_VIEW);
+break;
+case EVT_KEY_CONTEXT_MENU:
+killEvents(event);
 #if defined(PCBI6X)
-      if (view_base == VIEW_CHAN_MONITOR) break;
+if (view_base == VIEW_CHAN_MONITOR) break;
 #endif
-
 #if defined(PWR_BUTTON_SWITCH) && !defined(PWR_BUTTON_EMULATED)
-      POPUP_MENU_START(onMainViewMenu, 3, STR_SAVEALLDATA, STR_RESET_SUBMENU, STR_STATISTICS);
+POPUP_MENU_START(onMainViewMenu, 3, STR_SAVEALLDATA, STR_RESET_SUBMENU, STR_STATISTICS);
 #else
-      POPUP_MENU_START(onMainViewMenu, 2, STR_RESET_SUBMENU, STR_STATISTICS);
+POPUP_MENU_START(onMainViewMenu, 2, STR_RESET_SUBMENU, STR_STATISTICS);
 #endif
-      break;
-
-#if MENUS_LOCK != 2 /*no menus*/
+break;
+#if MENUS_LOCK != 2
 #if defined(EVT_KEY_LAST_MENU)
-    case EVT_KEY_LAST_MENU:
-      pushMenu(lastPopMenu());
-      killEvents(event);
-      break;
+case EVT_KEY_LAST_MENU:
+pushMenu(lastPopMenu());
+killEvents(event);
+break;
 #endif
-
-    CASE_EVT_ROTARY_BREAK
-    case EVT_KEY_MODEL_MENU:
-      pushMenu(menuModelSelect);
-      killEvents(event);
-      break;
-
-    CASE_EVT_ROTARY_LONG
-    case EVT_KEY_GENERAL_MENU:
-      pushMenu(menuTabGeneral[0]);
-      killEvents(event);
-      break;
+CASE_EVT_ROTARY_BREAK
+case EVT_KEY_MODEL_MENU:
+pushMenu(menuModelSelect);
+killEvents(event);
+break;
+CASE_EVT_ROTARY_LONG
+case EVT_KEY_GENERAL_MENU:
+pushMenu(menuTabGeneral[0]);
+killEvents(event);
+break;
 #endif
-
 #if defined(EVT_KEY_PREVIOUS_VIEW)
-    case EVT_KEY_PREVIOUS_VIEW:
-    case EVT_KEY_NEXT_VIEW:
-      g_eeGeneral.view = (event == EVT_KEY_PREVIOUS_VIEW ? (view_base == VIEW_COUNT - 1 ? 0 : view_base + 1) : (view_base == 0 ? VIEW_COUNT - 1 : view_base - 1));
-      break;
+case EVT_KEY_PREVIOUS_VIEW:
+case EVT_KEY_NEXT_VIEW:
+g_eeGeneral.view = (event == EVT_KEY_PREVIOUS_VIEW ? (view_base == VIEW_COUNT - 1 ? 0 : view_base + 1) : (view_base == 0 ? VIEW_COUNT - 1 : view_base - 1));
+break;
 #else
-    case EVT_KEY_NEXT_VIEW:
-      g_eeGeneral.view = (view_base == 0 ? VIEW_COUNT - 1 : view_base - 1);
-      break;
+case EVT_KEY_NEXT_VIEW:
+g_eeGeneral.view = (view_base == 0 ? VIEW_COUNT - 1 : view_base - 1);
+break;
 #endif
-
 #if defined(EVT_KEY_STATISTICS)
-    case EVT_KEY_STATISTICS:
-      chainMenu(menuStatisticsView);
-      killEvents(event);
-      break;
+case EVT_KEY_STATISTICS:
+chainMenu(menuStatisticsView);
+killEvents(event);
+break;
 #endif
-
-    case EVT_KEY_TELEMETRY:
+case EVT_KEY_TELEMETRY:
 #if defined(TELEMETRY_FRSKY)
-      chainMenu(menuViewTelemetry);
+chainMenu(menuViewTelemetry);
 #else
-      chainMenu(menuStatisticsDebug);
+chainMenu(menuStatisticsDebug);
 #endif
-      killEvents(event);
-      break;
-
-    case EVT_KEY_FIRST(KEY_EXIT):
+killEvents(event);
+break;
+case EVT_KEY_FIRST(KEY_EXIT):
 #if defined(GVARS) && !defined(PCBSTD)
-      if (gvarDisplayTimer > 0) {
-        gvarDisplayTimer = 0;
-      }
-#endif
-      break;
-  }
-
-  if (view_base == 0) {
-    displayArasFishboatScreen();
-    return;
-  }
-
-  switch (view_base) {
-    case VIEW_CHAN_MONITOR:
-      menuChannelsViewCommon(event);
-      break;
-    case VIEW_OUTPUTS_VALUES:
-    case VIEW_OUTPUTS_BARS:
-      // scroll bar
-      lcdDrawHorizontalLine(38, 34, 54, DOTTED);
-      lcdDrawSolidHorizontalLine(38 + (g_eeGeneral.view / ALTERNATE_VIEW) * CHANNELS_SEGMENT_WIDTH, 34, CHANNELS_SEGMENT_WIDTH, SOLID);
-      for (uint32_t i=0; i<8; i++) {
-        uint8_t x0, y0;
-        uint8_t chan = 8 * (g_eeGeneral.view / ALTERNATE_VIEW) + i;
-        int16_t val = channelOutputs[chan];
-
-        if (view_base == VIEW_OUTPUTS_VALUES) {
-          x0 = (i % 4 * 9 + 3) * FW / 2;
-          y0 = i / 4 * FH + 40;
-          drawChannelValue(x0 + 4 * FW, y0, chan, val, RIGHT);
-        }
-        else {
-          constexpr coord_t WBAR2 =  (50/2);
-          x0 = i<4 ? LCD_W/4+2 : LCD_W*3/4-2;
-          y0 = 38+(i%4)*5;
-
-          const uint16_t lim = (g_model.extendedLimits ? (512 * (long)LIMIT_EXT_PERCENT / 100) : 512) * 2;
-          int8_t len = (abs(val) * WBAR2 + lim/2) / lim;
-
-          if (len>WBAR2)
-            len = WBAR2;
-          lcdDrawHorizontalLine(x0-WBAR2, y0, WBAR2*2+1, DOTTED);
-          lcdDrawSolidVerticalLine(x0, y0-2,5 );
-          if (val > 0)
-            x0 += 1;
-          else
-            x0 -= len;
-          lcdDrawSolidHorizontalLine(x0, y0+1, len);
-          lcdDrawSolidHorizontalLine(x0, y0-1, len);
-        }
-      }
-      break;
-
-    case VIEW_TIMER2:
-      drawTimerWithMode(87, 5 * FH, 1, RIGHT | DBLSIZE);
-      break;
-
-    case VIEW_INPUTS:
-      if (view == VIEW_INPUTS) {
-        // Sticks + Pots
-        doMainScreenGraphics();
-
-        // Switches
-#if defined(PCBTARANIS)
-        uint8_t switches = min((int)NUM_SWITCHES, 6);
-        for (int i = 0; i < switches; ++i) {
-          if (SWITCH_EXISTS(i)) {
-            uint8_t x = 2 * FW - 2, y = 4 * FH + i * FH + 1;
-            if (i >= switches / 2) {
-              x = 16 * FW + 1;
-              y -= (switches / 2) * FH;
-            }
-            getvalue_t val = getValue(MIXSRC_FIRST_SWITCH + i);
-            getvalue_t sw = ((val < 0) ? 3 * i + 1 : ((val == 0) ? 3 * i + 2 : 3 * i + 3));
-            drawSwitch(x, y, sw, 0, false);
-          }
-        }
-#elif defined(PCBI6X)
-        static const uint8_t x[NUM_SWITCHES] = {2 * FW - 2, 2 * FW - 2, 16 * FW + 1, 16 * FW + 1, 2 * FW - 2, 16 * FW + 1};
-        static const uint8_t y[NUM_SWITCHES] = {4 * FH + 1, 5 * FH + 1,  4 * FH + 1,  5 * FH + 1, 6 * FH + 1,  6 * FH + 1};
-        uint8_t switches = min((int)NUM_SWITCHES, 6);
-        for (int i = 0; i < switches; ++i) {
-          if (SWITCH_EXISTS(i)) {
-            getvalue_t val = getValue(MIXSRC_FIRST_SWITCH + i);
-            getvalue_t sw = ((val < 0) ? 3 * i + 1 : ((val == 0) ? 3 * i + 2 : 3 * i + 3));
-            drawSwitch(x[i], y[i], sw, 0, false);
-          }
-        }
-#endif
-      }
-      else {
-        // Logical Switches
-        uint8_t index = 0;
-        uint8_t y = LCD_H - 20;
-        const uint8_t LINE_WIDTH = 6;
-        const uint8_t LINE_MARGIN = 1;
-        for (uint8_t column = 0; column < MAX_LOGICAL_SWITCHES; column++) {
-          int8_t len = getSwitch(SWSRC_SW1 + index) ? 10 : 1;
-          uint8_t x = (16 + (LINE_WIDTH + LINE_MARGIN) * column);
-          lcdDrawFilledRect(x - 1, y - len, LINE_WIDTH, len, SOLID, 0);
-          index++;
-        }
-      }
-      break;
-  }
-
-  if (view_base != VIEW_CHAN_MONITOR) {
-    // Flight Mode Name
-    uint8_t mode = mixerCurrentFlightMode;
-    lcdDrawSizedText(PHASE_X, PHASE_Y, g_model.flightModeData[mode].name, sizeof(g_model.flightModeData[mode].name), ZCHAR | PHASE_FLAGS);
-
-    // Model Name
-    putsModelName(MODELNAME_X, MODELNAME_Y, g_model.header.name, g_eeGeneral.currModel, BIGSIZE);
-
-    // Main Voltage (or alarm if any)
-    displayVoltageOrAlarm();
-
-    // Timer 1
-    drawTimerWithMode(125, 2 * FH, 0, RIGHT | DBLSIZE);
-
-    // Trims sliders
-    displayTrims(mode);
-
-    // RSSI gauge / external antenna
-    drawExternalAntennaAndRSSI();
-
-    // And ! in case of unexpected shutdown
-    if (isAsteriskDisplayed()) {
-      lcdDrawChar(REBOOT_X, 1, '!', INVERS | BLINK);
-    }
-
-#if defined(PWR_BUTTON_SWITCH) && !defined(PWR_BUTTON_EMULATED)
-    // Add square icon in case of pending or ongoing eeprom write
-    if (storageDirtyMsk || eepromIsWriting()) {
-      lcdDrawRect(REBOOT_X + 2, 0 * FH, 4, 4);
-    }
-#endif
-  }
-
-#if defined(GVARS)
-  if (gvarDisplayTimer > 0) {
-    gvarDisplayTimer--;
-    warningText = STR_GLOBAL_VAR;
-    showMessageBox(warningText);
-    lcdDrawSizedText(16, 5 * FH, g_model.gvars[gvarLastChanged].name, LEN_GVAR_NAME, ZCHAR);
-    lcdDrawText(16 + 6 * FW, 5 * FH, "[", BOLD);
-    drawGVarValue(lcdLastRightPos, 5 * FH, gvarLastChanged, GVAR_VALUE(gvarLastChanged, getGVarFlightMode(mixerCurrentFlightMode, gvarLastChanged)),
-                  LEFT | BOLD);
-    if (g_model.gvars[gvarLastChanged].unit) {
-      lcdDrawText(lcdLastRightPos, 5 * FH, "%", BOLD);
-    }
-    lcdDrawText(lcdLastRightPos, 5 * FH, "]", BOLD);
-    warningText = nullptr;
-  }
-#endif
-
-  if (view_base != VIEW_CHAN_MONITOR) {
-    // Session timer instead of RTC
-    drawTimer(CLOCK_X, CLOCK_Y, sessionTimer, LEFT);
-  }
+if (gvarDisplayTimer > 0) {
+gvarDisplayTimer = 0;
 }
-
+#endif
+break;
+}
+if (view_base == 0) {
+displayArasFishboatScreen();
+return;
+}
+switch (view_base) {
+case VIEW_CHAN_MONITOR:
+menuChannelsViewCommon(event);
+break;
+case VIEW_OUTPUTS_VALUES:
+case VIEW_OUTPUTS_BARS:
+lcdDrawHorizontalLine(38, 34, 54, DOTTED);
+lcdDrawSolidHorizontalLine(38 + (g_eeGeneral.view / ALTERNATE_VIEW) * CHANNELS_SEGMENT_WIDTH, 34, CHANNELS_SEGMENT_WIDTH, SOLID);
+for (uint32_t i=0; i<8; i++) {
+uint8_t x0, y0;
+uint8_t chan = 8 * (g_eeGeneral.view / ALTERNATE_VIEW) + i;
+int16_t val = channelOutputs[chan];
+if (view_base == VIEW_OUTPUTS_VALUES) {
+x0 = (i % 4 * 9 + 3) * FW / 2;
+y0 = i / 4 * FH + 40;
+drawChannelValue(x0 + 4 * FW, y0, chan, val, RIGHT);
+}
+else {
+constexpr coord_t WBAR2 =  (50/2);
+x0 = i<4 ? LCD_W/4+2 : LCD_W*3/4-2;
+y0 = 38+(i%4)*5;
+const uint16_t lim = (g_model.extendedLimits ? (512 * (long)LIMIT_EXT_PERCENT / 100) : 512) * 2;
+int8_t len = (abs(val) * WBAR2 + lim/2) / lim;
+if (len>WBAR2)
+len = WBAR2;
+lcdDrawHorizontalLine(x0-WBAR2, y0, WBAR2*2+1, DOTTED);
+lcdDrawSolidVerticalLine(x0, y0-2,5 );
+if (val > 0)
+x0 += 1;
+else
+x0 -= len;
+lcdDrawSolidHorizontalLine(x0, y0+1, len);
+lcdDrawSolidHorizontalLine(x0, y0-1, len);
+}
+}
+break;
+case VIEW_TIMER2:
+drawTimerWithMode(87, 5 * FH, 1, RIGHT | DBLSIZE);
+break;
+case VIEW_INPUTS:
+if (view == VIEW_INPUTS) {
+doMainScreenGraphics();
+#if defined(PCBTARANIS)
+uint8_t switches = min((int)NUM_SWITCHES, 6);
+for (int i = 0; i < switches; ++i) {
+if (SWITCH_EXISTS(i)) {
+uint8_t x = 2 * FW - 2, y = 4 * FH + i * FH + 1;
+if (i >= switches / 2) {
+x = 16 * FW + 1;
+y -= (switches / 2) * FH;
+}
+getvalue_t val = getValue(MIXSRC_FIRST_SWITCH + i);
+getvalue_t sw = ((val < 0) ? 3 * i + 1 : ((val == 0) ? 3 * i + 2 : 3 * i + 3));
+drawSwitch(x, y, sw, 0, false);
+}
+}
+#elif defined(PCBI6X)
+static const uint8_t x[NUM_SWITCHES] = {2 * FW - 2, 2 * FW - 2, 16 * FW + 1, 16 * FW + 1, 2 * FW - 2, 16 * FW + 1};
+static const uint8_t y[NUM_SWITCHES] = {4 * FH + 1, 5 * FH + 1,  4 * FH + 1,  5 * FH + 1, 6 * FH + 1,  6 * FH + 1};
+uint8_t switches = min((int)NUM_SWITCHES, 6);
+for (int i = 0; i < switches; ++i) {
+if (SWITCH_EXISTS(i)) {
+getvalue_t val = getValue(MIXSRC_FIRST_SWITCH + i);
+getvalue_t sw = ((val < 0) ? 3 * i + 1 : ((val == 0) ? 3 * i + 2 : 3 * i + 3));
+drawSwitch(x[i], y[i], sw, 0, false);
+}
+}
+#endif
+}
+else {
+uint8_t index = 0;
+uint8_t y = LCD_H - 20;
+const uint8_t LINE_WIDTH = 6;
+const uint8_t LINE_MARGIN = 1;
+for (uint8_t column = 0; column < MAX_LOGICAL_SWITCHES; column++) {
+int8_t len = getSwitch(SWSRC_SW1 + index) ? 10 : 1;
+uint8_t x = (16 + (LINE_WIDTH + LINE_MARGIN) * column);
+lcdDrawFilledRect(x - 1, y - len, LINE_WIDTH, len, SOLID, 0);
+index++;
+}
+}
+break;
+}
+if (view_base != VIEW_CHAN_MONITOR) {
+uint8_t mode = mixerCurrentFlightMode;
+lcdDrawSizedText(PHASE_X, PHASE_Y, g_model.flightModeData[mode].name, sizeof(g_model.flightModeData[mode].name), ZCHAR | PHASE_FLAGS);
+putsModelName(MODELNAME_X, MODELNAME_Y, g_model.header.name, g_eeGeneral.currModel, BIGSIZE);
+displayVoltageOrAlarm();
+drawTimerWithMode(125, 2 * FH, 0, RIGHT | DBLSIZE);
+displayTrims(mode);
+drawExternalAntennaAndRSSI();
+if (isAsteriskDisplayed()) {
+lcdDrawChar(REBOOT_X, 1, '!', INVERS | BLINK);
+}
+#if defined(PWR_BUTTON_SWITCH) && !defined(PWR_BUTTON_EMULATED)
+if (storageDirtyMsk || eepromIsWriting()) {
+lcdDrawRect(REBOOT_X + 2, 0 * FH, 4, 4);
+}
+#endif
+}
+#if defined(GVARS)
+if (gvarDisplayTimer > 0) {
+gvarDisplayTimer--;
+warningText = STR_GLOBAL_VAR;
+showMessageBox(warningText);
+lcdDrawSizedText(16, 5 * FH, g_model.gvars[gvarLastChanged].name, LEN_GVAR_NAME, ZCHAR);
+lcdDrawText(16 + 6 * FW, 5 * FH, "[", BOLD);
+drawGVarValue(lcdLastRightPos, 5 * FH, gvarLastChanged, GVAR_VALUE(gvarLastChanged, getGVarFlightMode(mixerCurrentFlightMode, gvarLastChanged)),
+LEFT | BOLD);
+if (g_model.gvars[gvarLastChanged].unit) {
+lcdDrawText(lcdLastRightPos, 5 * FH, "%", BOLD);
+}
+lcdDrawText(lcdLastRightPos, 5 * FH, "]", BOLD);
+warningText = nullptr;
+}
+#endif
+if (view_base != VIEW_CHAN_MONITOR) {
+drawTimer(CLOCK_X, CLOCK_Y, sessionTimer, LEFT);
+}
+}
 #undef EVT_KEY_CONTEXT_MENU
 #undef EVT_KEY_PREVIOUS_VIEW
 #undef EVT_KEY_NEXT_VIEW
