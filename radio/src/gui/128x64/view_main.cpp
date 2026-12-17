@@ -385,14 +385,17 @@ uint16_t savedPointsMask = armStatusWord & 0x03FF;
 int8_t armEventCounter   = (armStatusWord >> 10) & 0x0F;
 if (lastArmEventCounter == -1) {
 lastArmEventCounter = armEventCounter;
-} else if (armEventCounter != lastArmEventCounter && isTelemetryFieldAvailable(21)) {
-lastArmEventCounter = armEventCounter;
-tripleBeepTicks = 12;
-}
-if (tripleBeepTicks > 0) {
-if (tripleBeepTicks == 12 || tripleBeepTicks == 8 || tripleBeepTicks == 4) {
-AUDIO_KEY_PRESS();
-}
+ } else if (armEventCounter != lastArmEventCounter) {
+    lastArmEventCounter = armEventCounter;
+    tripleBeepTicks = 12;
+  }
+
+  if (tripleBeepTicks > 0) {
+    if (tripleBeepTicks == 12 || tripleBeepTicks == 8 || tripleBeepTicks == 4) {
+      AUDIO_WARNING1();
+    }
+    tripleBeepTicks--;
+  }
 tripleBeepTicks--;
 }
 // 1. Górny pasek statusu
@@ -450,19 +453,28 @@ lcdDrawText(lcdLastRightPos + 1, 51, "*", MIDSIZE);
 lcdDrawNumber(17, 51, punkt, MIDSIZE | LEFT);
 }
 // 3. Środkowa kolumna
-bool klapaZamknieta = (channelOutputs[5] <= 0);
-bool ledWlaczone    = (channelOutputs[7] > 0);
+bool klapaZamknieta = (channelOutputs[9] <= 0); // CH10 (-100..100; jesli zmienisz na 0..50%, wpisz <= 250)
+bool ledWlaczone    = (channelOutputs[8] > 0);  // CH9 (-100..100)
 drawBaitBoat(klapaZamknieta, ledWlaczone);
-const char* trybText = "RECZNY";
-if (ch5 < -300) {
-trybText = "RECZNY";
-} else if (ch5 <= 300) {
-trybText = "ZAPIS";
-} else {
-trybText = "AUTO";
-}
-uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
-lcdDrawText(64 - (textWidth / 2), 54, trybText, BOLD);
+ // Tryb pracy odczytany bezposrednio z telemetrii APM 2.8 (czujnik nr 26 -> indeks 25: FM)
+  const char* trybText = "BRAK";
+  if (g_model.telemetrySensors[25].label[0] != 0 && isTelemetryFieldAvailable(25)) {
+    int fmVal = telemetryItems[25].value;
+    switch (fmVal) {
+      case 0:  trybText = "RECZNY"; break;
+      case 2:  trybText = "ZAPIS";  break;
+      case 3:  trybText = "GAZ";  break;
+      case 4:  trybText = "STOP";   break;
+      case 10: trybText = "AUTO";   break;
+      case 11: trybText = "POWROT";    break;
+      case 15: trybText = "DO CELU"; break;
+      case 8:
+      case 16: trybText = "START";   break;
+      default: trybText = "INNY"; break;
+    }
+  }
+  uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
+  lcdDrawText(64 - (textWidth / 2), 54, trybText, BOLD);
 // 4. Prawa kolumna
 lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
 lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
