@@ -396,8 +396,7 @@ lastArmEventCounter = armEventCounter;
     }
     tripleBeepTicks--;
   }
-tripleBeepTicks--;
-}
+
 // 1. Górny pasek statusu
 lcdDrawSizedText(0, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
 drawSmallIcons();
