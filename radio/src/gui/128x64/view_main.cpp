@@ -213,7 +213,7 @@ void displayBattVoltage()
     #define EVT_KEY_LAST_MENU              EVT_KEY_LONG(KEY_MENU)
   #endif
   #define EVT_KEY_TELEMETRY              EVT_KEY_LONG(KEY_DOWN)
-  #define EVT_KEY_STATISTICS             EVT_KEY_LONG(KEY_UP)
+  #define EVT_KEY_STATISTICS             EVT_KEY_LONG(KEY_UP)https://github.com/ArasArecki/opentx
 #endif
 
 void onMainViewMenu(const char *result)
@@ -261,16 +261,16 @@ void onMainViewMenu(const char *result)
 #endif
 }
 
-// Rysowanie małych ikonek (dynamiczna bateria TX na X=67, 4 słupki sygnału RX na X=101)
+// Rysowanie małych ikonek (dynamiczna bateria TX na X=64, 4 słupki sygnału RX na X=101)
 void drawSmallIcons()
 {
-  lcdDrawRect(67, 0, 10, 6);
-  lcdDrawSolidFilledRect(77, 1, 2, 4);
+  lcdDrawRect(64, 0, 10, 6);
+  lcdDrawSolidFilledRect(74, 1, 2, 4);
   int bars = (g_vbat100mV - 42) / 2;
   if (bars < 0) bars = 0;
   if (bars > 8) bars = 8;
   for (int i = 0; i < bars; i++) {
-    lcdDrawSolidVerticalLine(68 + i, 1, 4);
+    lcdDrawSolidVerticalLine(65 + i, 1, 4);
   }
 
   lcdDrawSolidVerticalLine(101, 3, 3);
@@ -278,7 +278,6 @@ void drawSmallIcons()
   lcdDrawSolidVerticalLine(105, 1, 5);
   lcdDrawSolidVerticalLine(107, 0, 6);
 }
-
 // Rysowanie nowej łódki 1:1 (wyłącznie natywne funkcje OpenTX 128x64)
 void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
 {
@@ -312,12 +311,12 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   lcdDrawSolidVerticalLine(49, 22, 29);
   lcdDrawSolidVerticalLine(79, 22, 29);
 
-  // Detale przed klapą (1:1 z paint 237)
-  lcdDrawSolidHorizontalLine(52, 18, 3); lcdDrawSolidHorizontalLine(66, 18, 3);
-  lcdDrawSolidHorizontalLine(52, 19, 3); lcdDrawSolidHorizontalLine(66, 19, 3);
-  lcdDrawSolidHorizontalLine(52, 20, 3); lcdDrawPoint(59, 20); lcdDrawPoint(61, 20); lcdDrawSolidHorizontalLine(66, 20, 3);
-  lcdDrawSolidHorizontalLine(53, 21, 2); lcdDrawPoint(58, 21); lcdDrawPoint(62, 21); lcdDrawSolidHorizontalLine(66, 21, 2);
-  lcdDrawPoint(58, 22); lcdDrawPoint(62, 22);
+   // Detale przed klapą (poprawiona symetria 1:1 z paint 237)
+  lcdDrawSolidHorizontalLine(52, 18, 3); lcdDrawSolidHorizontalLine(74, 18, 3);
+  lcdDrawSolidHorizontalLine(52, 19, 3); lcdDrawSolidHorizontalLine(74, 19, 3);
+  lcdDrawSolidHorizontalLine(52, 20, 3); lcdDrawPoint(59, 20); lcdDrawPoint(69, 20); lcdDrawSolidHorizontalLine(74, 20, 3);
+  lcdDrawSolidHorizontalLine(53, 21, 2); lcdDrawPoint(58, 21); lcdDrawPoint(70, 21); lcdDrawSolidHorizontalLine(74, 21, 2);
+  lcdDrawPoint(58, 22); lcdDrawPoint(70, 22);
 
   // Górny pokład (1:1 z line 233 oraz paint 234_1)
   lcdDrawSolidHorizontalLine(56, 24, 17);
@@ -464,8 +463,8 @@ void displayArasFishboatScreen()
 
   // Linie podziału ekranu (nowe położenie linii pionowych: X=39 oraz X=90)
   lcdDrawSolidHorizontalLine(0, 7, LCD_W);
-  lcdDrawSolidVerticalLine(39, 7, LCD_H - 7);
-  lcdDrawSolidVerticalLine(90, 7, LCD_H - 7);
+  lcdDrawSolidVerticalLine(39, 8, LCD_H - 7);
+  lcdDrawSolidVerticalLine(89, 8, LCD_H - 7);
 
   // 2. Lewa kolumna (ŁOWISKO, PUNKT + gwiazdki)
   int ch5 = channelOutputs[4];
@@ -499,10 +498,10 @@ void displayArasFishboatScreen()
   prevPunktAuto = punkt;
 
   lcdDrawSolidHorizontalLine(0, 37, 39);
-  lcdDrawText(6, 12, "LOWISKO", SMLSIZE);
+  lcdDrawText(2, 12, "LOWISKO", SMLSIZE);
   lcdDrawNumber(17, 21, lowisko, MIDSIZE | LEFT);
 
-  lcdDrawText(9, 42, "PUNKT", SMLSIZE);
+  lcdDrawText(8, 42, "PUNKT", SMLSIZE);
   bool isPointSaved = (savedPointsMask & (1 << punkt)) != 0;
   if (isPointSaved) {
     lcdDrawNumber(14, 51, punkt, MIDSIZE | LEFT);
@@ -535,16 +534,16 @@ void displayArasFishboatScreen()
 uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
 lcdDrawText(65 - (textWidth / 2), 54, trybText, BOLD);
 // 4. Prawa kolumna (Odległość, Bateria łódki, Prędkość)
-lcdDrawSolidHorizontalLine(91, 26, LCD_W - 91);
-lcdDrawSolidHorizontalLine(90, 45, LCD_W - 90);
+lcdDrawSolidHorizontalLine(89, 26, LCD_W - 89);
+lcdDrawSolidHorizontalLine(89, 45, LCD_W - 89);
 drawHomeIcon(94, 13);
 lcdDrawNumber(106, 15, distHome, SMLSIZE | LEFT);
 lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
-drawBatteryIcon(93, 32);
-lcdDrawNumber(106, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
+drawBatteryIcon(92, 32);
+lcdDrawNumber(103, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
 lcdDrawText(lcdLastRightPos, 34, "V", SMLSIZE);
-drawSpeedIcon(93, 52);
-lcdDrawNumber(104, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
+drawSpeedIcon(92, 52);
+lcdDrawNumber(103, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
 lcdDrawText(lcdLastRightPos, 53, "m/s", SMLSIZE);
 }
 void menuMainView(event_t event)
