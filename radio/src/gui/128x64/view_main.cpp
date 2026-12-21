@@ -534,16 +534,16 @@ void displayArasFishboatScreen()
 uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
 lcdDrawText(65 - (textWidth / 2), 54, trybText, BOLD);
 // 4. Prawa kolumna (Odległość, Bateria łódki, Prędkość)
-lcdDrawSolidHorizontalLine(89, 26, LCD_W - 89);
-lcdDrawSolidHorizontalLine(89, 45, LCD_W - 89);
+lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
+lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
 drawHomeIcon(94, 13);
 lcdDrawNumber(106, 15, distHome, SMLSIZE | LEFT);
 lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
-drawBatteryIcon(92, 32);
-lcdDrawNumber(103, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
+drawBatteryIcon(93, 32);
+lcdDrawNumber(106, 34, boatVolt / 10, SMLSIZE | PREC1 | LEFT);
 lcdDrawText(lcdLastRightPos, 34, "V", SMLSIZE);
-drawSpeedIcon(92, 52);
-lcdDrawNumber(103, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
+drawSpeedIcon(91, 52);
+lcdDrawNumber(102, 53, speedVal / 10, SMLSIZE | PREC1 | LEFT);
 lcdDrawText(lcdLastRightPos, 53, "m/s", SMLSIZE);
 }
 void menuMainView(event_t event)
