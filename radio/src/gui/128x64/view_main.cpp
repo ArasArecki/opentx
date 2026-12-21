@@ -213,7 +213,7 @@ void displayBattVoltage()
     #define EVT_KEY_LAST_MENU              EVT_KEY_LONG(KEY_MENU)
   #endif
   #define EVT_KEY_TELEMETRY              EVT_KEY_LONG(KEY_DOWN)
-  #define EVT_KEY_STATISTICS             EVT_KEY_LONG(KEY_UP)https://github.com/ArasArecki/opentx
+  #define EVT_KEY_STATISTICS             EVT_KEY_LONG(KEY_UP)
 #endif
 
 void onMainViewMenu(const char *result)
