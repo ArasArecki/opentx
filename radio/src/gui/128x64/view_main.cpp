@@ -534,8 +534,8 @@ void displayArasFishboatScreen()
 uint8_t textWidth = getTextWidth(trybText, strlen(trybText), BOLD);
 lcdDrawText(65 - (textWidth / 2), 54, trybText, BOLD);
 // 4. Prawa kolumna (Odległość, Bateria łódki, Prędkość)
-lcdDrawSolidHorizontalLine(88, 26, LCD_W - 88);
-lcdDrawSolidHorizontalLine(88, 45, LCD_W - 88);
+lcdDrawSolidHorizontalLine(90, 26, LCD_W - 90);
+lcdDrawSolidHorizontalLine(90, 45, LCD_W - 90);
 drawHomeIcon(94, 13);
 lcdDrawNumber(106, 15, distHome, SMLSIZE | LEFT);
 lcdDrawText(lcdLastRightPos, 15, "m", SMLSIZE);
