@@ -291,8 +291,8 @@ void drawBaitBoat(bool klapaZamknieta, bool ledWlaczone)
   lcdDrawPoint(51, 16); lcdDrawPoint(57, 16);
   lcdDrawPoint(51, 17); lcdDrawPoint(57, 17);
   lcdDrawPoint(50, 18); lcdDrawSolidHorizontalLine(58, 18, 2);
-  lcdDrawSolidVerticalLine(50, 19, 3);
-  lcdDrawPoint(49, 22);
+  lcdDrawSolidVerticalLine(50, 19, 4);
+  
 
   // Prawy dziób (1:1 z paint 226)
   lcdDrawSolidHorizontalLine(73, 10, 2);
@@ -453,10 +453,10 @@ void displayArasFishboatScreen()
   }
 
   // 1. Górny pasek statusu
-  lcdDrawSizedText(1, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR);
+  lcdDrawSizedText(1, 0, g_model.header.name, LEN_MODEL_NAME, ZCHAR | SMLSIZE);
   drawSmallIcons();
-  lcdDrawText(42, 0, "S:", SMLSIZE);
-  lcdDrawNumber(lcdLastRightPos, 0, sats, SMLSIZE | LEFT);
+  lcdDrawText(43, 0, "S:", SMLSIZE);
+  lcdDrawNumber(lcdLastRightPos + 2, 0, sats, SMLSIZE | LEFT);
   putsVBat(79, 0, SMLSIZE | LEFT);
   lcdDrawNumber(111, 0, rssiVal, SMLSIZE | LEFT);
   lcdDrawText(lcdLastRightPos, 0, "%", SMLSIZE);
